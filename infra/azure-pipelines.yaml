@@ -11,7 +11,7 @@ variables:
   dockerRegistryServiceConnection: 'PPS Push ACR'
   imageRepository: 'pps-frontend'
   containerRegistry: 'acrshdhubfrc01.azurecr.io'
-  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+  dockerfilePath: '$(Build.SourcesDirectory)/dockerfile'
   tag: '$(Build.BuildId)'
 
   # Agent VM image name
