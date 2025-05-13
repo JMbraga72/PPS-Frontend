@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react-swc'
 export default defineConfig({
   plugins: [react()],
   server: {
-    allowedHosts: ["wap-fte-dev-frc01.azurewebsites.net","wap-gen-dev-frc01.azurewebsites.net"]
+    allowedHosts: ["wap-fte-dev-frc01.azurewebsites.net","wap-gen-dev-frc01.azurewebsites.net", "devapp.conversational2gthr.com"]
   }
 })
 
