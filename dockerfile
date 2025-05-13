@@ -10,6 +10,6 @@ COPY . .
 
 ENV HOST=0.0.0.0
 
-EXPOSE 443 
+EXPOSE 5173 
 
 CMD [ "npm" , "run", "start" ]
