@@ -13,9 +13,10 @@ export const fetchAndUpdateCSSVariables = async (url: string, language: string) 
     try {
         const response = await fetch(url); // Fetch JSON from the public folder
         const data = await response.json();
-        console.log('Fetched JSON', data);
+
         // Apply the CSS variables from the fetched data
         updateCSSVariables(data, language);
+        
 		const root = document.documentElement;
 		root.style.setProperty('--client-color', data.clientColor);
 		root.style.setProperty('--client-color-dark', data.clientColorDark);
