@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
 import Checkbox from "./Checkbox";
 import DocumentData from "../models/DocumentData";
+import EditButton from "../components/EditButton";
 
 interface TableRowProps {
   data: DocumentData;
@@ -27,12 +27,20 @@ const TableRow = ({ data, setData }: TableRowProps) => {
       <td>
         <Checkbox checked={isChecked} setChecked={onCheckedChange} />
       </td>
-      <td>{documentName}</td>
+      <td className="text-left">{documentName}</td>
       <td>{version}</td>
       <td>{transcription}</td>
       <td>{topic}</td>
       <td>{summary}</td>
       <td>{tags.join(",")}</td>
+      <td className="text-right">
+        <EditButton />
+      </td>
+      <td>
+        <button className="bg-[#298F6D] hover:bg-green-700 text-white font-bold h-[40px] px-4 mx-4 rounded-[60px]">
+          Approve
+        </button>
+      </td>
     </tr>
   );
 };

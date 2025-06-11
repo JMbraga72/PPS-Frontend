@@ -3,7 +3,7 @@ import React from "react";
 const PageLayout = (props: any): React.ReactElement => {
   return (
     <div
-      className="flex-grow h-[100vh] md:h-[100vh] p-4 flex flex-col items-center justify-center border-2
+      className="flex-grow h-[100vh] md:h-[100vh] p-8 flex flex-col justify-center border-2
 					bg-neutral-100 dark:bg-neutral-900 border-neutral-400 dark:border-neutral-600
 					[&::-webkit-scrollbar]:w-2
 					[&::-webkit-scrollbar-track]:rounded-full

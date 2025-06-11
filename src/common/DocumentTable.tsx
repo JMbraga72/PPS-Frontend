@@ -61,7 +61,7 @@ const DocumentTable = () => {
   }, [globalChecked]);
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto w-full">
       <div className="overflow-hidden border border-[#DCDCDC] rounded-[20px]">
         <table className="font-roboto min-w-full text-center">
           <thead className="bg-black text-white font-semibold text-xl">
@@ -72,12 +72,14 @@ const DocumentTable = () => {
                   setChecked={onGlobalCheckedChange}
                 />
               </th>
-              <th className="py-2 px-4">Document Name</th>
-              <th className="py-2 px-4">Version</th>
-              <th className="py-2 px-4">Transcription</th>
-              <th className="py-2 px-4">Topic</th>
-              <th className="py-2 px-4">Summary</th>
-              <th className="py-2 px-4">Tags</th>
+              <th className="py-2 text-left">Document Name</th>
+              <th className="py-2">Version</th>
+              <th className="py-2">Transcription</th>
+              <th className="py-2">Topic</th>
+              <th className="py-2">Summary</th>
+              <th className="py-2">Tags</th>
+              <th></th>
+              <th className="w-[50px]"></th>
             </tr>
           </thead>
           <tbody>
