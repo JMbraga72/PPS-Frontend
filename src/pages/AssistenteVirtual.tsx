@@ -7,14 +7,14 @@ import {
   PluginKeys,
 } from "../models/requests/PluginApi";
 import axios from "axios";
-import ChatComponent from "./ChatComponent";
-import FilesProcessing from "./FilesProcessing";
-import { fetchAndUpdateCSSVariables } from "./cssUtils";
+import ChatComponent from "../components/ChatComponent";
+import FilesProcessing from "../components/FilesProcessing";
+import { fetchAndUpdateCSSVariables } from "../components/cssUtils";
 import { Language } from "../models/Language";
 import { LocalStorageItems } from "../models/LocalStorageItems";
 import FeatureStates from "../models/FeatureStates";
 import ButtonLabels from "../models/ButtonLabels";
-import HeaderComponent from "./header/HeaderComponent";
+import HeaderComponent from "../components/header/HeaderComponent";
 
 interface AssistenteVirtualProps {
   clientConfigData: any;
