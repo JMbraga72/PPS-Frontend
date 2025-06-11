@@ -21,7 +21,8 @@ interface AssistenteVirtualProps {
 }
 
 function AssistenteVirtual({ clientConfigData }: AssistenteVirtualProps) {
-  const logo = clientConfigData.logo;
+  const { logo, enableFeatures } = clientConfigData;
+
   const availableLanguages: Language[] = clientConfigData.languages ?? [];
 
   const [inputEnable, setInputEnable] = useState<boolean>(
@@ -32,7 +33,7 @@ function AssistenteVirtual({ clientConfigData }: AssistenteVirtualProps) {
     null
   );
   const [activedPlugin, setActivedPlugin] = useState<PluginMeta | null>(null);
-  const [setupApi, setSetupApi] = useState<string>("");
+
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     const savedMode = localStorage.getItem(LocalStorageItems.DARK_MODE);
     return savedMode ? JSON.parse(savedMode).status : false;
@@ -42,8 +43,10 @@ function AssistenteVirtual({ clientConfigData }: AssistenteVirtualProps) {
   const [showLanguageDropdown, setShowLanguageDropdown] =
     useState<boolean>(false);
   const [language, setLanguage] = useState<string>(""); // No default language
+
   const [showLanguageSelection, setShowLanguageSelection] =
     useState<boolean>(true); // Start with language selection
+
   const [title, setTitle] = useState<string>("");
   const [tabText, setTabText] = useState<string>("");
   const [pluginsTitle, setPluginsTitle] = useState<string>("");
@@ -60,12 +63,12 @@ function AssistenteVirtual({ clientConfigData }: AssistenteVirtualProps) {
   const [pluginType, setPluginType] = useState<string>("");
   const [pluginKeys, setPluginKeys] = useState<PluginKeys | null>(null);
 
-  const [featuresStates, setFeaturesStates] = useState<FeatureStates>({
-    enableNewChat: true, // default values
-    enableDarkMode: true,
-    enableLanguages: true,
-    pluginsTitleOption: true,
-  });
+  const featuresStates: FeatureStates = {
+    enableNewChat: enableFeatures.enableNewChat ?? true,
+    enableDarkMode: enableFeatures.enableDarkMode ?? true,
+    enableLanguages: enableFeatures.enableLanguages ?? true,
+    pluginsTitleOption: enableFeatures.pluginsTitleOption ?? true,
+  };
 
   const sidebarRef = useRef<HTMLDivElement>(null);
 
@@ -107,8 +110,10 @@ function AssistenteVirtual({ clientConfigData }: AssistenteVirtualProps) {
 
   // Fetch dos plugins
   const fetchPlugins = async () => {
+    const setupApiURL = clientConfigData.setupApi;
+
     try {
-      const response = await axios.get(setupApi, {
+      const response = await axios.get(setupApiURL, {
         headers: {
           mode: "no-cors",
           "Content-Type": "application/json",
@@ -116,8 +121,8 @@ function AssistenteVirtual({ clientConfigData }: AssistenteVirtualProps) {
         },
       });
       const plugins = response.data;
+
       console.log("Plugins", response);
-      console.log(setupApi);
       setPluginRequest(response.data);
 
       if (plugins?.NumberOfPlugins === 1) {
@@ -125,6 +130,7 @@ function AssistenteVirtual({ clientConfigData }: AssistenteVirtualProps) {
         console.log(plugins.PluginList[0]); // new for seeing what the plugin contains
         setInputEnable(true);
         plugins.PluginList[0].PluginType = "chatbot";
+
         setPluginType(plugins.PluginList[0].PluginType);
         setPluginKeys(plugins.PluginList[0].PluginKeys);
       }
@@ -138,26 +144,13 @@ function AssistenteVirtual({ clientConfigData }: AssistenteVirtualProps) {
     if (!activedPlugin) {
       fetchPlugins();
     }
-  }, [setupApi]);
+  }, [activedPlugin]);
 
   // Update dos valores configuráveis no ficheiro json
   useEffect(() => {
     const updateAppConfig = async () => {
       try {
-        const { setupApi, enableFeatures, languages, preferedLanguage } =
-          clientConfigData;
-
-        // Set general configuration
-        if (clientConfigData.enableFeatures) {
-          setFeaturesStates({
-            enableNewChat: enableFeatures.enableNewChat ?? true,
-            enableDarkMode: enableFeatures.enableDarkMode ?? true,
-            enableLanguages: enableFeatures.enableLanguages ?? true,
-            pluginsTitleOption: enableFeatures.pluginsTitleOption ?? true,
-          });
-        }
-
-        setSetupApi(setupApi || "");
+        const { languages, preferedLanguage } = clientConfigData;
 
         // Handle browser language setting
         if (
@@ -199,6 +192,7 @@ function AssistenteVirtual({ clientConfigData }: AssistenteVirtualProps) {
         setIsConfigLoaded(true); // Mark configuration as loaded
       }
     };
+
     updateAppConfig();
   }, []);
 

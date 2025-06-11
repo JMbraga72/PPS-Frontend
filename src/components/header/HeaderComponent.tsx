@@ -2,11 +2,12 @@ import { MdMenu } from "react-icons/md";
 import AppLogo from "./Logo";
 import Title from "./Title";
 import FeatureStates from "../../models/FeatureStates";
-import { FaLanguage, FaMoon, FaSun } from "react-icons/fa";
+import { FaMoon, FaSun } from "react-icons/fa";
 import { RiChatNewFill } from "react-icons/ri";
 import { Dispatch, SetStateAction, useRef } from "react";
 import ButtonLabels from "../../models/ButtonLabels";
 import { Language } from "../../models/Language";
+import AppLanguages from "./AppLanguages";
 
 interface HeaderComponentProps {
   logo: string;
@@ -51,6 +52,13 @@ function HeaderComponent({
 
   const languageDropdownRef = useRef<HTMLDivElement>(null);
 
+  const onLanguageButtonSelected = () => {
+    // Set a small delay to ensure dropdown shows correctly without flickering
+    setTimeout(() => {
+      setShowLanguageDropdown((prev) => !prev);
+    }, 150);
+  };
+
   return (
     <header className="bg-white dark:bg-neutral-900 shadow-md p-4 h-20 md:h-24">
       <div className="flex items-center justify-between w-full gap-4">
@@ -66,33 +74,13 @@ function HeaderComponent({
             <div className="hidden md:flex space-x-2">
               {/* Languages Button */}
               {enableLanguages && (
-                <div className="relative group">
-                  <button
-                    className={`flex items-center justify-center w-10 h-10 dark:bg-[#414141] dark:hover:bg-[#2a2a2a] text-neutral-500 dark:text-neutral-200 rounded-lg shadow-md focus:outline-none
-                                                    ${
-                                                      inputEnabled
-                                                        ? "bg-neutral-300 hover:bg-[#acabab]"
-                                                        : "cursor-not-allowed bg-neutral-300 hover:bg-neutral-300 dark:hover:bg-[#414141]"
-                                                    }
-                                                    ${
-                                                      !inputEnabled ||
-                                                      showLanguageSelection
-                                                        ? "cursor-not-allowed bg-neutral-300 hover:bg-neutral-300 dark:hover:bg-[#414141]"
-                                                        : ""
-                                                    }
-                                                `}
-                    onClick={() => {
-                      // Set a small delay to ensure dropdown shows correctly without flickering
-                      setTimeout(() => {
-                        setShowLanguageDropdown((prev) => !prev);
-                      }, 150);
-                    }}
-                    disabled={!inputEnabled || showLanguageSelection} // Disable when input is not enabled
-                  >
-                    <FaLanguage className="text-2xl" />
-                  </button>
-                </div>
+                <AppLanguages
+                  inputEnabled={inputEnabled}
+                  showLanguageSelection={showLanguageSelection}
+                  onLanguageButtonSelected={onLanguageButtonSelected}
+                />
               )}
+
               {/* Language Buttons Dropdown */}
               {showLanguageDropdown && (
                 <div
@@ -122,6 +110,7 @@ function HeaderComponent({
                   ))}
                 </div>
               )}
+
               {/* New Chat Button */}
               {enableNewChat && (
                 <div className="relative group">
@@ -146,6 +135,7 @@ function HeaderComponent({
                   </button>
                 </div>
               )}
+
               {/* Mode Toggle Button */}
               {enableDarkMode && (
                 <div className="relative group">
