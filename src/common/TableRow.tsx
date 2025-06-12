@@ -30,21 +30,21 @@ const TableRow = ({ data, setData }: TableRowProps) => {
   };
 
   return (
-    <tr className="border-b border-t border-[#DCDCDC]">
+    <tr className="border-y border-[#DCDCDC]">
       <td>
         <Checkbox checked={isChecked} setChecked={onCheckedChange} />
       </td>
-      <td className="text-left">{documentName}</td>
-      <td>{version}</td>
-      <td>{transcription}</td>
-      <td>{topic}</td>
-      <td>{summary}</td>
-      <td>{tags.join(",")}</td>
+      <td className="text-left text-xs sm:text-sm">{documentName}</td>
+      <td className="text-xs sm:text-sm">{version}</td>
+      <td className="text-xs sm:text-sm">{transcription}</td>
+      <td className="text-xs sm:text-sm">{topic}</td>
+      <td className="text-xs sm:text-sm">{summary}</td>
+      <td className="text-xs sm:text-sm">{tags.join(",")}</td>
       <td className="text-right">
         <EditButton onClick={onEditButtonClick} />
       </td>
       <td>
-        <button className="mx-4 h-[40px] rounded-3xl bg-[#298F6D] px-4 font-bold text-white hover:bg-green-700">
+        <button className="mx-4 h-[40px] rounded-3xl bg-[#298F6D] px-4 text-sm font-bold text-white hover:bg-green-700">
           Approve
         </button>
       </td>

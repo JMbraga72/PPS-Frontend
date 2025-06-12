@@ -61,23 +61,31 @@ const DocumentTable = () => {
   }, [globalChecked]);
 
   return (
-    <div className="w-full overflow-x-auto">
-      <div className="overflow-hidden rounded-2xl border border-[#DCDCDC]">
-        <table className="min-w-full text-center">
-          <thead className="bg-black text-xl font-semibold text-white">
+    <div className="overflow-x-auto">
+      <div className="border border-[#DCDCDC] md:overflow-x-hidden md:rounded-2xl">
+        <table className="min-w-full divide-y text-center">
+          <thead className="bg-black font-semibold text-white">
             <tr>
-              <th className="px-4 py-2">
+              <th className="px-1 py-2 sm:px-2">
                 <Checkbox
                   checked={globalChecked}
                   setChecked={onGlobalCheckedChange}
                 />
               </th>
-              <th className="py-2 text-left">Document Name</th>
-              <th className="py-2">Version</th>
-              <th className="py-2">Transcription</th>
-              <th className="py-2">Topic</th>
-              <th className="py-2">Summary</th>
-              <th className="py-2">Tags</th>
+              <th className="px-1 py-2 text-left text-sm md:px-2 md:text-base">
+                Document Name
+              </th>
+              <th className="px-1 py-2 text-sm md:px-2 md:text-base">
+                Version
+              </th>
+              <th className="px-1 py-2 text-sm md:px-2 md:text-base">
+                Transcription
+              </th>
+              <th className="px-1 py-2 text-sm md:px-2 md:text-base">Topic</th>
+              <th className="px-1 py-2 text-sm md:px-2 md:text-base">
+                Summary
+              </th>
+              <th className="px-1 py-2 text-sm md:px-2 md:text-base">Tags</th>
               <th></th>
               <th className="w-[50px]"></th>
             </tr>
