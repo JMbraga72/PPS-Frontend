@@ -208,6 +208,8 @@ node_modules
 
 *.sublime*
 
+.prettierrc
+
 psd
 thumb
 sketch

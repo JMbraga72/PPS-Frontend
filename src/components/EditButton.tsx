@@ -1,6 +1,10 @@
-const EditButton = () => {
+interface EditButtonProps {
+  onClick: () => void;
+}
+
+const EditButton = ({ onClick }: EditButtonProps) => {
   return (
-    <button>
+    <button onClick={onClick}>
       <svg
         width="40"
         height="40"
@@ -12,14 +16,14 @@ const EditButton = () => {
         <path
           d="M19.9995 12L19.9994 28"
           stroke="white"
-          stroke-width="2"
-          stroke-linecap="round"
+          strokeWidth="2"
+          strokeLinecap="round"
         />
         <path
           d="M27.995 20.0045L11.995 20.0045"
           stroke="white"
-          stroke-width="2"
-          stroke-linecap="round"
+          strokeWidth="2"
+          strokeLinecap="round"
         />
         <circle cx="20" cy="20" r="20" fill="#DCDCDC" />
         <path

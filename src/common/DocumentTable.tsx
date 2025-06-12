@@ -61,12 +61,12 @@ const DocumentTable = () => {
   }, [globalChecked]);
 
   return (
-    <div className="overflow-x-auto w-full">
-      <div className="overflow-hidden border border-[#DCDCDC] rounded-[20px]">
-        <table className="font-roboto min-w-full text-center">
-          <thead className="bg-black text-white font-semibold text-xl">
+    <div className="w-full overflow-x-auto">
+      <div className="overflow-hidden rounded-2xl border border-[#DCDCDC]">
+        <table className="min-w-full text-center">
+          <thead className="bg-black text-xl font-semibold text-white">
             <tr>
-              <th className="py-2 px-4">
+              <th className="px-4 py-2">
                 <Checkbox
                   checked={globalChecked}
                   setChecked={onGlobalCheckedChange}
