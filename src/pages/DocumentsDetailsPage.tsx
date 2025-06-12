@@ -10,21 +10,30 @@ const DocumentsDetailsPage = () => {
     navigate(-1);
   };
 
+  const onSaveClick = () => {};
+
   return (
     <>
       <Logo2gthr />
-      <DocumentEditTable />
-      <div className="mt-2 flex justify-end">
-        <button
-          className="mx-2 rounded-3xl bg-black px-4 text-white hover:font-bold"
-          onClick={onBackClick}
-        >
-          Cancel
-        </button>
-        <button className="mx-2 rounded-3xl bg-[#298F6D] px-4 text-white hover:bg-green-700 hover:font-bold">
-          Save
-        </button>
-      </div>
+      {id && (
+        <>
+          <DocumentEditTable id={id} />
+          <div className="mt-2 flex justify-end">
+            <button
+              className="mx-2 rounded-3xl bg-black px-4 py-2 text-white hover:font-bold"
+              onClick={onBackClick}
+            >
+              Cancel
+            </button>
+            <button
+              className="mx-2 rounded-3xl bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold"
+              onClick={onSaveClick}
+            >
+              Save
+            </button>
+          </div>
+        </>
+      )}
     </>
   );
 };

@@ -1,50 +1,24 @@
 import { useEffect, useState } from "react";
-import Checkbox from "./Checkbox";
-import TableRow from "./TableRow";
+
 import DocumentData from "../models/DocumentData";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  DocumentsState,
+  updateAllDocuments,
+  updateDocument,
+} from "../redux/slices/documentsSlice";
+import Checkbox from "../common/Checkbox";
+import TableRow from "../common/TableRow";
 
 const DocumentTable = () => {
+  const documents = useSelector((state: DocumentsState) => state.documents);
+
+  const dispatch = useDispatch();
+
   const [globalChecked, setGlobalChecked] = useState(false);
 
-  const [documentData, setDocumentData] = useState<DocumentData[]>([
-    {
-      isChecked: false,
-      id: "document-name-1",
-      documentName: "Document Name",
-      version: "Version",
-      transcription: "Transcription",
-      topic: "Topic",
-      summary: "Summary",
-      tags: ["Tags"],
-    },
-    {
-      isChecked: false,
-      id: "document-name-2",
-      documentName: "Document Name",
-      version: "Version",
-      transcription: "Transcription",
-      topic: "Topic",
-      summary: "Summary",
-      tags: ["Tags"],
-    },
-    {
-      isChecked: false,
-      id: "document-name-3",
-      documentName: "Document Name",
-      version: "Version",
-      transcription: "Transcription",
-      topic: "Topic",
-      summary: "Summary",
-      tags: ["Tags"],
-    },
-  ]);
-
   const onDataChange = (newData: DocumentData) => {
-    setDocumentData((prevDocumentData: DocumentData[]) => {
-      return prevDocumentData.map((data) => {
-        return data.id !== newData.id ? data : { ...data, ...newData };
-      });
-    });
+    dispatch(updateDocument(newData));
   };
 
   const onGlobalCheckedChange = () => {
@@ -52,16 +26,16 @@ const DocumentTable = () => {
   };
 
   useEffect(() => {
-    setDocumentData((prevDocumentData: DocumentData[]) => {
-      return prevDocumentData.map((data) => ({
-        ...data,
-        isChecked: globalChecked,
-      }));
-    });
+    const updatedDocs: DocumentData[] = documents.map((data) => ({
+      ...data,
+      isChecked: globalChecked,
+    }));
+
+    dispatch(updateAllDocuments(updatedDocs));
   }, [globalChecked]);
 
   return (
-    <div className="overflow-x-auto">
+    <div className="mt-4 overflow-x-auto">
       <div className="border border-[#DCDCDC] md:overflow-x-hidden md:rounded-2xl">
         <table className="min-w-full divide-y text-center">
           <thead className="bg-black font-semibold text-white">
@@ -91,7 +65,7 @@ const DocumentTable = () => {
             </tr>
           </thead>
           <tbody>
-            {documentData.map((document: DocumentData) => (
+            {documents.map((document: DocumentData) => (
               <TableRow
                 key={document.id}
                 data={document}

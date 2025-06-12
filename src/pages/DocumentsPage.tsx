@@ -1,4 +1,4 @@
-import DocumentTable from "../common/DocumentTable";
+import DocumentTable from "../components/DocumentTable";
 import Logo2gthr from "../components/Logo2gthr";
 
 const DocumentsPage = () => {
