@@ -2,6 +2,7 @@ import Checkbox from "./Checkbox";
 import DocumentData from "../models/DocumentData";
 import EditButton from "../components/EditButton";
 import { useNavigate } from "react-router-dom";
+import Button from "./Button";
 
 interface TableRowProps {
   data: DocumentData;
@@ -44,9 +45,10 @@ const TableRow = ({ data, setData }: TableRowProps) => {
         <EditButton onClick={onEditButtonClick} />
       </td>
       <td>
-        <button className="mx-4 h-[40px] rounded-3xl bg-[#298F6D] px-4 text-sm font-bold text-white hover:bg-green-700">
-          Approve
-        </button>
+        <Button
+          className="mx-4 h-[40px] rounded-3xl bg-[#298F6D] px-4 text-sm font-bold text-white hover:bg-green-700"
+          label={"Approve"}
+        />
       </td>
     </tr>
   );
