@@ -2,16 +2,31 @@ import { useNavigate, useParams } from "react-router-dom";
 import Logo2gthr from "../components/Logo2gthr";
 import DocumentEditTable from "../components/DocumentEditTable";
 import Button from "../common/Button";
+import { useState } from "react";
+import Modal from "../common/Modal";
 
 const DocumentsDetailsPage = () => {
   const navigate = useNavigate();
   const { id } = useParams();
 
+  const [showModal, setShowModal] = useState(false);
+
   const onBackClick = () => {
     navigate(-1);
   };
 
-  const onSaveClick = () => {};
+  const onModalCancelClick = () => {
+    setShowModal(false);
+  };
+
+  const onModalConfirmClick = () => {
+    // Update document version to +1
+    // Call save document
+  };
+
+  const onSaveClick = () => {
+    setShowModal(true);
+  };
 
   return (
     <>
@@ -31,6 +46,15 @@ const DocumentsDetailsPage = () => {
               label={"Save"}
             />
           </div>
+
+          {showModal && (
+            <Modal
+              onCancelClick={onModalCancelClick}
+              onConfirmClick={onModalConfirmClick}
+            >
+              Are you sure you want to save the changes?
+            </Modal>
+          )}
         </>
       )}
     </>

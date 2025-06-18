@@ -3,6 +3,8 @@ import DocumentData from "../models/DocumentData";
 import EditButton from "../components/EditButton";
 import { useNavigate } from "react-router-dom";
 import Button from "./Button";
+import { useState } from "react";
+import Modal from "./Modal";
 
 interface TableRowProps {
   data: DocumentData;
@@ -10,6 +12,7 @@ interface TableRowProps {
 }
 
 const TableRow = ({ data, setData }: TableRowProps) => {
+  const [showModal, setShowModal] = useState(false);
   const navigate = useNavigate();
 
   const {
@@ -30,6 +33,18 @@ const TableRow = ({ data, setData }: TableRowProps) => {
     navigate(`/documents/${data.id}`);
   };
 
+  const hideModal = () => {
+    setShowModal(false);
+  };
+
+  const openModal = () => {
+    setShowModal(true);
+  };
+
+  const onConfirmClick = () => {
+    // Call Approve API
+  };
+
   return (
     <tr className="border-y border-[#DCDCDC]">
       <td>
@@ -48,8 +63,16 @@ const TableRow = ({ data, setData }: TableRowProps) => {
         <Button
           className="mx-4 h-[40px] rounded-3xl bg-[#298F6D] px-4 text-sm font-bold text-white hover:bg-green-700"
           label={"Approve"}
+          onClick={openModal}
         />
       </td>
+
+      {showModal && (
+        <Modal onCancelClick={hideModal} onConfirmClick={onConfirmClick}>
+          Are you sure you want to approve the document{" "}
+          <strong>{documentName}</strong>?
+        </Modal>
+      )}
     </tr>
   );
 };

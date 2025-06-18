@@ -1,13 +1,12 @@
 interface ButtonProps {
   label: string;
   className: string;
-  enabled?: boolean;
   onClick?: () => void;
 }
 
-const Button = ({ label, enabled = true, className, onClick }: ButtonProps) => {
+const Button = ({ label, className, onClick }: ButtonProps) => {
   return (
-    <button className={className} onClick={onClick} disabled={enabled}>
+    <button className={className} onClick={onClick}>
       {label}
     </button>
   );
