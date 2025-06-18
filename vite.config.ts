@@ -11,6 +11,9 @@ export default defineConfig({
       "wap-bke-dev-frc01.azurewebsites.net",
       "devapp.conversational2gthr.com",
     ],
+    hmr: {
+      overlay: false,
+    },
   },
 });
 
