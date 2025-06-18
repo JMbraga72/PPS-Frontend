@@ -1,11 +1,15 @@
 import { useMsal } from "@azure/msal-react";
 
 const AuthButton = () => {
-  const { instance } = useMsal();
+  const { instance, accounts } = useMsal();
 
   const handleLogout = () => {
     instance.logoutRedirect();
   };
+
+  if (accounts.length === 0) {
+    return <></>;
+  }
 
   return (
     <button

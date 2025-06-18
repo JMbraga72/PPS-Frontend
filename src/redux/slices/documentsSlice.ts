@@ -21,7 +21,7 @@ const initialState: DocumentData[] = [
   {
     isChecked: false,
     id: "document-name-2",
-    documentName: "Sencond Document Name",
+    documentName: "Second Document Name",
     version: "V2",
     transcription: "2nd Transcription",
     topic: "2nd Topic",
