@@ -1,13 +1,14 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { LanguageProvider } from "./components/LanguageContext";
 import { APP_ROUTES } from "./models/AppRoutes";
 import DocumentsPage from "./pages/DocumentsPage";
 import DocumentsDetailsPage from "./pages/DocumentsDetailsPage";
 import PageLayout from "./common/PageLayout";
+import Header from "./components/header/Header";
 
 function App() {
   return (
-    <LanguageProvider>
+    <>
+      <Header />
       <PageLayout>
         <Router>
           <Routes>
@@ -22,7 +23,7 @@ function App() {
           </Routes>
         </Router>
       </PageLayout>
-    </LanguageProvider>
+    </>
   );
 }
 
