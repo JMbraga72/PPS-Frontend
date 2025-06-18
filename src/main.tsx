@@ -6,6 +6,7 @@ import { appStore } from "./redux/store/app.redux.store";
 import { MsalProvider } from "@azure/msal-react";
 import { PublicClientApplication } from "@azure/msal-browser";
 import { msalConfig } from "./auth.config";
+import AuthWrapper from "./components/AuthWrapper";
 
 const msalInstance = new PublicClientApplication(msalConfig);
 
@@ -43,7 +44,9 @@ const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(
   <MsalProvider instance={msalInstance}>
     <Provider store={appStore}>
-      <App />
+      <AuthWrapper>
+        <App />
+      </AuthWrapper>
     </Provider>
   </MsalProvider>,
 );

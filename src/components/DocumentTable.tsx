@@ -35,7 +35,7 @@ const DocumentTable = () => {
   }, [globalChecked]);
 
   return (
-    <div className="mt-4 overflow-x-auto">
+    <div className="my-2 overflow-x-auto">
       <div className="border border-[#DCDCDC] md:overflow-x-hidden md:rounded-2xl">
         <table className="min-w-full divide-y text-center">
           <thead className="bg-black font-semibold text-white">
