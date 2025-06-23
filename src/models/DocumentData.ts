@@ -7,6 +7,7 @@ interface DocumentData {
   summary: string;
   tags: string[];
   isChecked: boolean;
+  isApproved: number;
 }
 
 export default DocumentData;

@@ -36,10 +36,7 @@ const DocumentEditTable = ({ id }: DocumentEditTableProps) => {
                 <td className="w-[20%] bg-black px-4 py-2 text-white">
                   Version
                 </td>
-                <td className="px-4">
-                  {documentToEdit.version} - (Automatically incremented, once
-                  the user presses the button)
-                </td>
+                <td className="px-4">{documentToEdit.version}</td>
               </tr>
               <tr className="border-b border-t border-[#DCDCDC]">
                 <td className="w-[20%] bg-black px-4 py-2 text-white">

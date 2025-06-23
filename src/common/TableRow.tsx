@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import Button from "./Button";
 import { useState } from "react";
 import Modal from "./Modal";
+import { APPROVED_DOCUMENT } from "../models/DocumentApprove";
 
 interface TableRowProps {
   data: DocumentData;
@@ -24,6 +25,8 @@ const TableRow = ({ data, setData }: TableRowProps) => {
     summary,
     tags,
   } = data;
+
+  const isApproved: boolean = data.isApproved === APPROVED_DOCUMENT;
 
   const onCheckedChange = () => {
     setData({ ...data, isChecked: !isChecked });
@@ -60,11 +63,19 @@ const TableRow = ({ data, setData }: TableRowProps) => {
         <EditButton onClick={onEditButtonClick} />
       </td>
       <td>
-        <Button
-          className="mx-4 h-[40px] rounded-3xl bg-[#298F6D] px-4 text-sm font-bold text-white hover:bg-green-700"
-          label={"Approve"}
-          onClick={openModal}
-        />
+        {isApproved && (
+          <Button
+            className="mx-4 h-[40px] w-[100px] cursor-not-allowed rounded-3xl bg-[#0B4632] px-4 text-sm font-bold text-white"
+            label="Approved"
+          />
+        )}
+        {!isApproved && (
+          <Button
+            className="mx-4 h-[40px] w-[100px] rounded-3xl bg-[#298F6D] px-4 text-sm font-bold text-white hover:bg-green-700"
+            label={"Approve"}
+            onClick={openModal}
+          />
+        )}
       </td>
 
       {showModal && (

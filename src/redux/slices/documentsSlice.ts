@@ -2,6 +2,10 @@ import { createSlice } from "@reduxjs/toolkit";
 import DocumentData from "../../models/DocumentData";
 import UpdateAllDocumentsPayload from "../models/UpdateAllDocumentsPayload";
 import UpdateDocumentPayload from "../models/UpdateDocumentPayload";
+import {
+  APPROVED_DOCUMENT,
+  NOT_APPROVED_DOCUMENT,
+} from "../../models/DocumentApprove";
 
 export interface DocumentsState {
   documents: DocumentData[];
@@ -12,31 +16,34 @@ const initialState: DocumentData[] = [
     isChecked: false,
     id: "document-name-1",
     documentName: "First - Document Name",
-    version: "V1",
+    version: "v1",
     transcription: "1st Transcription",
     topic: "1st Topic",
     summary: "1st Summary",
     tags: ["Tags"],
+    isApproved: APPROVED_DOCUMENT,
   },
   {
     isChecked: false,
     id: "document-name-2",
     documentName: "Second Document Name",
-    version: "V2",
+    version: "v2",
     transcription: "2nd Transcription",
     topic: "2nd Topic",
     summary: "2nd Summary",
     tags: ["Tags"],
+    isApproved: NOT_APPROVED_DOCUMENT,
   },
   {
     isChecked: false,
     id: "document-name-3",
     documentName: "3th Document Name",
-    version: "V3",
+    version: "v3",
     transcription: "3th Transcription",
     topic: "3th Topic",
     summary: "3th Summary",
     tags: ["Tags"],
+    isApproved: APPROVED_DOCUMENT,
   },
 ];
 

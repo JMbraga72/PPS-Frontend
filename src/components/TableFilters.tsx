@@ -1,12 +1,23 @@
-import { useState } from "react";
+import { Dispatch, SetStateAction } from "react";
+import { DocumentFilters } from "../models/DocumentFilters";
 
-const options = ["All", "Approved", "Not Approved"];
+interface TableFiltersProps {
+  currentFilter: DocumentFilters;
+  setCurrentFilter: Dispatch<SetStateAction<DocumentFilters>>;
+}
 
-const TableFilters = () => {
-  const [value, setValue] = useState("All");
+const options = [
+  DocumentFilters.All,
+  DocumentFilters.APPROVED,
+  DocumentFilters.NOT_APPROVED,
+];
 
+const TableFilters = ({
+  currentFilter,
+  setCurrentFilter,
+}: TableFiltersProps) => {
   const onChangeClick = (event: any) => {
-    setValue(event.target.value);
+    setCurrentFilter(event.target.value);
   };
 
   return (
@@ -21,7 +32,7 @@ const TableFilters = () => {
             name="option"
             value={opt}
             className="peer hidden"
-            checked={value === opt}
+            checked={currentFilter === opt}
             onChange={onChangeClick}
           />
           <div className="h-4 w-4 rounded-full border-[3px] border-[#DCDCDC] bg-[#DCDCDC] peer-checked:bg-[#298F6D]"></div>

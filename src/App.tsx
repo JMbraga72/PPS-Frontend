@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { APP_ROUTES } from "./models/AppRoutes";
-import DocumentsPage from "./pages/DocumentsPage";
-import DocumentsDetailsPage from "./pages/DocumentsDetailsPage";
+import DocumentsPage from "./pages/homePage/DocumentsPage";
+import DocumentsDetailsPage from "./pages/details/DocumentsDetailsPage";
 import PageLayout from "./common/PageLayout";
 import Header from "./components/header/Header";
 
