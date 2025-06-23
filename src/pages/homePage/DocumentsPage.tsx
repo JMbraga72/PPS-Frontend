@@ -1,7 +1,7 @@
 import { useSelector } from "react-redux";
 import Button from "../../common/Button";
 import DocumentTable from "../../components/DocumentTable";
-import Logo2gthr from "../../components/Logo2gthr";
+import Logo2gthr from "../../common/Logo2gthr";
 import { DocumentsState } from "../../redux/slices/documentsSlice";
 import { useState } from "react";
 import Modal from "../../common/Modal";
