@@ -9,9 +9,17 @@ import {
 } from "../redux/slices/documentsSlice";
 import Checkbox from "../common/Checkbox";
 import TableRow from "../common/TableRow";
+import { DocumentFilters } from "../models/DocumentFilters";
+import { getFilteredDocuments } from "../pages/homePage/helpers/document-page-helper-functions";
 
-const DocumentTable = () => {
+interface DocumentTableProps {
+  currentFilter: DocumentFilters;
+}
+
+const DocumentTable = ({ currentFilter }: DocumentTableProps) => {
   const documents = useSelector((state: DocumentsState) => state.documents);
+
+  const filteredDocuments = getFilteredDocuments(documents, currentFilter);
 
   const dispatch = useDispatch();
 
@@ -35,7 +43,7 @@ const DocumentTable = () => {
   }, [globalChecked]);
 
   return (
-    <div className="mt-4 overflow-x-auto">
+    <div className="my-2 overflow-x-auto">
       <div className="border border-[#DCDCDC] md:overflow-x-hidden md:rounded-2xl">
         <table className="min-w-full divide-y text-center">
           <thead className="bg-black font-semibold text-white">
@@ -65,7 +73,7 @@ const DocumentTable = () => {
             </tr>
           </thead>
           <tbody>
-            {documents.map((document: DocumentData) => (
+            {filteredDocuments.map((document: DocumentData) => (
               <TableRow
                 key={document.id}
                 data={document}

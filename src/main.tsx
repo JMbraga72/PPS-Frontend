@@ -3,6 +3,12 @@ import App from "./App";
 import "./index.css";
 import { Provider } from "react-redux";
 import { appStore } from "./redux/store/app.redux.store";
+import { MsalProvider } from "@azure/msal-react";
+import { PublicClientApplication } from "@azure/msal-browser";
+import { msalConfig } from "./auth.config";
+import AuthWrapper from "./components/AuthWrapper";
+
+const msalInstance = new PublicClientApplication(msalConfig);
 
 // Function to update favicon dynamically
 const updateFavicon = async () => {
@@ -36,7 +42,15 @@ updateFavicon();
 // Initialize the React application
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(
-  <Provider store={appStore}>
-    <App />
-  </Provider>,
+  <MsalProvider instance={msalInstance}>
+    <Provider store={appStore}>
+      {process.env.NODE_ENV === "development" ? (
+        <App />
+      ) : (
+        <AuthWrapper>
+          <App />
+        </AuthWrapper>
+      )}
+    </Provider>
+  </MsalProvider>,
 );
