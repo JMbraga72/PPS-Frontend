@@ -42,7 +42,7 @@ stages:
       - job: RestartContainerJob
         steps:
           - script: |
-              docker stop $(containerRegistry)/$(imageRepository) || true
-              docker rm $(containerRegistry)/$(imageRepository) || true
-              docker run -d --name $(containerRegistry)/$(imageRepository) latest
+              docker stop $(imageRepository) || true
+              docker rm /$(imageRepository) || true
+              docker run -d --name $(containerRegistry) imageRepository
         displayName: "Restart Docker container"
