@@ -2,7 +2,9 @@ import { createSlice } from "@reduxjs/toolkit";
 import { DocumentTag } from "../../models/DocumentTag";
 import AddNewTagPayload from "../models/AddNewTagPayload";
 
-export interface TagsState {}
+export interface TagsState {
+  tags: DocumentTag[];
+}
 
 const initialState: DocumentTag[] = [
   {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Logo2gthr from "../../common/Logo2gthr";
-import DocumentEditTable from "../../components/DocumentEditTable";
+import DocumentEditTable from "./DocumentEditTable";
 import Button from "../../common/Button";
 import Modal from "../../common/Modal";
 

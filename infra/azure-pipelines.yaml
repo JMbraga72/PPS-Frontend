@@ -35,3 +35,14 @@ stages:
               containerRegistry: $(dockerRegistryServiceConnection)
               tags: |
                 latest
+
+  - stage: RestartContainer
+    dependsOn: Build
+    jobs:
+      - job: RestartContainerJob
+        steps:
+          - script: |
+              docker stop $(containerRegistry)/$(imageRepository) || true
+              docker rm $(containerRegistry)/$(imageRepository) || true
+              docker run -d --name $(containerRegistry)/$(imageRepository) latest
+        displayName: "Restart Docker container"
