@@ -42,7 +42,7 @@ stages:
       - job: RestartContainerJob
         steps:
           - script: |
-              docker stop $(imageRepository) || true
-              docker rm /$(imageRepository) || true
-              docker run -d --name $(containerRegistry) imageRepository
+              docker stop ***.azurecr.io/pps-frontend-humaninteraction || true
+              docker rm /***.azurecr.io/pps-frontend-humaninteraction || true
+              docker run -d --name ***.azurecr.io/pps-frontend-humaninteraction latest
         displayName: "Restart Docker container"
