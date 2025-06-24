@@ -44,7 +44,7 @@ const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(
   <MsalProvider instance={msalInstance}>
     <Provider store={appStore}>
-      {process.env.NODE_ENV === "development" ? (
+      {import.meta.env.MODE === "development" ? (
         <App />
       ) : (
         <AuthWrapper>

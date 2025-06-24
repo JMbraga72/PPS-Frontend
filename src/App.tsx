@@ -6,6 +6,8 @@ import PageLayout from "./common/PageLayout";
 import Header from "./components/header/Header";
 
 function App() {
+  console.log("Env:" + import.meta.env.MODE);
+
   return (
     <>
       <Header />
