@@ -35,14 +35,3 @@ stages:
               containerRegistry: $(dockerRegistryServiceConnection)
               tags: |
                 latest
-
-  - stage: RestartContainer
-    dependsOn: Build
-    jobs:
-      - job: RestartContainerJob
-        steps:
-          - script: |
-              docker stop ***.azurecr.io/pps-frontend-humaninteraction || true
-              docker rm /***.azurecr.io/pps-frontend-humaninteraction || true
-              docker run -d --name ***.azurecr.io/pps-frontend-humaninteraction latest
-        displayName: "Restart Docker container"
