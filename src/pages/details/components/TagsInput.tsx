@@ -1,25 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { TagsState } from "../../../redux/slices/tagsSlice";
 import { DocumentTag } from "../../../models/DocumentTag";
+import Checkbox from "../../../common/Checkbox";
 
 interface TagsInputProps {
-  tags: DocumentTag[];
+  selectedTags: DocumentTag[];
+  setSelectedTags: Dispatch<SetStateAction<DocumentTag[]>>;
 }
 
-const TagsInput = ({ tags }: TagsInputProps) => {
+const TagsInput = ({ selectedTags, setSelectedTags }: TagsInputProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const documentTags = useSelector((state: TagsState) => state.tags);
 
   const [showSelectTagsModal, setShowSelectTagsModal] = useState(false);
-  const [selectedTags, setSelectedTags] = useState<string[]>(
-    tags.map((t) => t.name),
-  );
 
-  const toggleOption = (value: string) => {
+  const toggleOption = (tag: DocumentTag) => {
     setSelectedTags((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
+      prev.includes(tag) ? prev.filter((v) => v !== tag) : [...prev, tag],
     );
   };
 
@@ -45,26 +44,25 @@ const TagsInput = ({ tags }: TagsInputProps) => {
             {"Select tags"}
           </div>
           <div className="flex flex-col px-2 md:flex-row">
-            {selectedTags
+            {documentTags
               .filter((tag) => selectedTags.includes(tag))
+              .map((tag) => tag.name)
               .join(", ")}
           </div>
         </div>
 
         {showSelectTagsModal && (
-          <div className="absolute z-10 ml-4 mt-[250px] rounded border border-gray-300 bg-white shadow-lg">
+          <div className="absolute z-10 ml-4 mt-[270px] rounded border border-gray-300 bg-white shadow-lg">
             {documentTags.map((tag: DocumentTag) => (
               <label
                 key={tag.id}
                 className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
               >
-                <input
-                  type="checkbox"
-                  checked={selectedTags.includes(tag.name)}
-                  onChange={() => toggleOption(tag.name)}
-                  className="mr-2"
+                <Checkbox
+                  checked={selectedTags.includes(tag)}
+                  onChange={() => toggleOption(tag)}
                 />
-                {tag.name}
+                <p className="ml-2">{tag.name}</p>
               </label>
             ))}
           </div>
@@ -73,5 +71,7 @@ const TagsInput = ({ tags }: TagsInputProps) => {
     </>
   );
 };
+
+const mapToTagName = (tags: DocumentTag[]) => tags.map((t) => t.name);
 
 export default TagsInput;

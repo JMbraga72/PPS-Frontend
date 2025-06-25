@@ -1,20 +1,21 @@
-import { useState } from "react";
+import { Dispatch, SetStateAction, useState } from "react";
 import { IoMdAdd as AddIcon } from "react-icons/io";
-import { useSelector } from "react-redux";
-import { DocumentsState } from "../../../redux/slices/documentsSlice";
 import DocumentData from "../../../models/DocumentData";
 import AddNewTagModal from "../../../components/AddNewTagModal";
 import TagsInput from "./TagsInput";
+import { DocumentTag } from "../../../models/DocumentTag";
 
 interface DocumentEditTableProps {
-  id: string;
+  document: DocumentData;
+  selectedTags: DocumentTag[];
+  setSelectedTags: Dispatch<SetStateAction<DocumentTag[]>>;
 }
 
-const DocumentEditTable = ({ id }: DocumentEditTableProps) => {
-  const documentToEdit: DocumentData | undefined = useSelector(
-    (state: DocumentsState) => state.documents.find((doc) => doc.id === id),
-  );
-
+const DocumentEditTable = ({
+  document,
+  selectedTags,
+  setSelectedTags,
+}: DocumentEditTableProps) => {
   const [showAddNewTagModal, setAddCreateNewTagModal] = useState(false);
 
   const onCloseClick = () => {
@@ -25,9 +26,13 @@ const DocumentEditTable = ({ id }: DocumentEditTableProps) => {
     setAddCreateNewTagModal(true);
   };
 
+  const addNewSelectedTag = (newTag: DocumentTag) => {
+    setSelectedTags((prev) => [...prev, newTag]);
+  };
+
   return (
     <>
-      {documentToEdit && (
+      {document && (
         <div className="z-1 mt-4 w-full overflow-x-auto">
           <div className="overflow-hidden rounded-2xl border border-[#DCDCDC]">
             <table className="min-w-full text-left">
@@ -36,7 +41,7 @@ const DocumentEditTable = ({ id }: DocumentEditTableProps) => {
                   <th className="w-[10%] bg-black px-4 py-2 font-normal text-white">
                     Document Name
                   </th>
-                  <th className="px-4">{documentToEdit.documentName}</th>
+                  <th className="px-4">{document.documentName}</th>
                 </tr>
               </thead>
               <tbody>
@@ -44,32 +49,35 @@ const DocumentEditTable = ({ id }: DocumentEditTableProps) => {
                   <td className="w-[20%] bg-black px-4 py-2 text-white">
                     Version
                   </td>
-                  <td className="px-4">{documentToEdit.version}</td>
+                  <td className="px-4">{document.version}</td>
                 </tr>
                 <tr className="border-b border-t border-[#DCDCDC]">
                   <td className="w-[20%] bg-black px-4 py-2 text-white">
                     Transcript
                   </td>
-                  <td className="px-4">{documentToEdit.transcription}</td>
+                  <td className="px-4">{document.transcription}</td>
                 </tr>
                 <tr className="border-b border-t border-[#DCDCDC]">
                   <td className="w-[20%] bg-black px-4 py-2 text-white">
                     Topic
                   </td>
-                  <td className="px-4">{documentToEdit.topic}</td>
+                  <td className="px-4">{document.topic}</td>
                 </tr>
                 <tr className="border-b border-t border-[#DCDCDC]">
                   <td className="w-[20%] bg-black px-4 py-2 text-white">
                     Summary
                   </td>
-                  <td className="px-4">{documentToEdit.summary}</td>
+                  <td className="px-4">{document.summary}</td>
                 </tr>
                 <tr className="border-b border-t border-[#DCDCDC]">
                   <td className="w-[20%] bg-black px-4 py-2 text-white">
                     Tags
                   </td>
                   <td className="flex items-center justify-between px-4 py-1">
-                    <TagsInput tags={documentToEdit.tags} />
+                    <TagsInput
+                      selectedTags={selectedTags}
+                      setSelectedTags={setSelectedTags}
+                    />
 
                     <button
                       className="group rounded-full bg-[#298F6D] p-2 transition-all"
@@ -85,7 +93,10 @@ const DocumentEditTable = ({ id }: DocumentEditTableProps) => {
           </div>
         </div>
       )}
-      {showAddNewTagModal && <AddNewTagModal onClose={onCloseClick} />}
+
+      {showAddNewTagModal && (
+        <AddNewTagModal saveNewTag={addNewSelectedTag} onClose={onCloseClick} />
+      )}
     </>
   );
 };

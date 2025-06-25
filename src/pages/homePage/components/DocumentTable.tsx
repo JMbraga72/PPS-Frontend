@@ -50,7 +50,7 @@ const DocumentTable = ({ currentFilter }: DocumentTableProps) => {
               <th className="px-1 py-2 sm:px-2">
                 <Checkbox
                   checked={globalChecked}
-                  setChecked={onGlobalCheckedChange}
+                  onChange={onGlobalCheckedChange}
                 />
               </th>
               <th className="px-1 py-2 text-left text-sm md:px-2 md:text-base">
