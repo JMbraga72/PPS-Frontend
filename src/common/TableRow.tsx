@@ -9,6 +9,8 @@ import { updateDocument } from "../redux/slices/documentsSlice";
 import ApproveButton from "../components/buttons/ApproveButton";
 import ApprovedButton from "../components/buttons/ApprovedButton";
 import ApproveDocumentModal from "../components/modal/ApproveDocumentModal";
+import { toast } from "react-toastify";
+import { DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE } from "../messages/toast-messages";
 
 interface TableRowProps {
   data: DocumentData;
@@ -55,6 +57,8 @@ const TableRow = ({ data, setData }: TableRowProps) => {
     };
 
     dispatch(updateDocument(newDocument));
+
+    toast.success(DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE);
   };
 
   return (

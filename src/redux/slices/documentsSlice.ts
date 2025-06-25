@@ -44,7 +44,7 @@ const initialState: DocumentData[] = [
     topic: "3th Topic",
     summary: "3th Summary",
     tags: [initialTagsState[3]],
-    isApproved: APPROVED_DOCUMENT,
+    isApproved: NOT_APPROVED_DOCUMENT,
   },
 ];
 

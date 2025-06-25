@@ -4,6 +4,7 @@ import DocumentsPage from "./pages/homePage/DocumentsPage";
 import DocumentsDetailsPage from "./pages/details/DocumentsDetailsPage";
 import PageLayout from "./common/PageLayout";
 import Header from "./components/header/Header";
+import { ToastContainer } from "react-toastify";
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
             ></Route>
           </Routes>
         </Router>
+        <ToastContainer />
       </PageLayout>
     </>
   );

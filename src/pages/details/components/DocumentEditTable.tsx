@@ -4,6 +4,8 @@ import DocumentData from "../../../models/DocumentData";
 import AddNewTagModal from "../../../components/AddNewTagModal";
 import TagsInput from "./TagsInput";
 import { DocumentTag } from "../../../models/DocumentTag";
+import { toast } from "react-toastify";
+import { NEW_TAG_HAS_BEEN_CREATED_SUCCESS_MESSAGE } from "../../../messages/toast-messages";
 
 interface DocumentEditTableProps {
   document: DocumentData;
@@ -28,6 +30,8 @@ const DocumentEditTable = ({
 
   const addNewSelectedTag = (newTag: DocumentTag) => {
     setSelectedTags((prev) => [...prev, newTag]);
+
+    toast.success(NEW_TAG_HAS_BEEN_CREATED_SUCCESS_MESSAGE);
   };
 
   return (
