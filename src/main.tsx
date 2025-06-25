@@ -8,7 +8,7 @@ import { PublicClientApplication } from "@azure/msal-browser";
 import { environment, msalConfig } from "./auth.config";
 import AuthWrapper from "./components/AuthWrapper";
 
-const msalInstance = new PublicClientApplication(msalConfig);
+export const msalInstance = new PublicClientApplication(msalConfig);
 
 // Function to update favicon dynamically
 const updateFavicon = async () => {
@@ -44,13 +44,9 @@ const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(
   <MsalProvider instance={msalInstance}>
     <Provider store={appStore}>
-      {environment === "development" ? (
+      <AuthWrapper>
         <App />
-      ) : (
-        <AuthWrapper>
-          <App />
-        </AuthWrapper>
-      )}
+      </AuthWrapper>
     </Provider>
   </MsalProvider>,
 );
