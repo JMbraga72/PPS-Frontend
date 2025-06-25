@@ -1,3 +1,5 @@
+import { DocumentTag } from "./DocumentTag";
+
 interface DocumentData {
   id: string;
   documentName: string;
@@ -5,7 +7,7 @@ interface DocumentData {
   transcription: string;
   topic: string;
   summary: string;
-  tags: string[];
+  tags: DocumentTag[];
   isChecked: boolean;
   isApproved: number;
 }

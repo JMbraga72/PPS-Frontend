@@ -1,12 +1,12 @@
+import { useState } from "react";
 import { useSelector } from "react-redux";
 import Button from "../../common/Button";
-import DocumentTable from "../../components/DocumentTable";
 import Logo2gthr from "../../common/Logo2gthr";
 import { DocumentsState } from "../../redux/slices/documentsSlice";
-import { useState } from "react";
 import Modal from "../../common/Modal";
-import TableFilters from "../../components/TableFilters";
 import { DocumentFilters } from "../../models/DocumentFilters";
+import TableFilters from "./components/TableFilters";
+import DocumentTable from "./components/DocumentTable";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";

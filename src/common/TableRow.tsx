@@ -2,10 +2,14 @@ import Checkbox from "./Checkbox";
 import DocumentData from "../models/DocumentData";
 import EditButton from "../components/EditButton";
 import { useNavigate } from "react-router-dom";
-import Button from "./Button";
 import { useState } from "react";
 import Modal from "./Modal";
 import { APPROVED_DOCUMENT } from "../models/DocumentApprove";
+import { useDispatch } from "react-redux";
+import { updateDocument } from "../redux/slices/documentsSlice";
+import ApproveButton from "../components/ApproveButton";
+import ApprovedButton from "../components/ApprovedButton";
+import Button from "./Button";
 
 interface TableRowProps {
   data: DocumentData;
@@ -13,6 +17,7 @@ interface TableRowProps {
 }
 
 const TableRow = ({ data, setData }: TableRowProps) => {
+  const dispatch = useDispatch();
   const [showModal, setShowModal] = useState(false);
   const navigate = useNavigate();
 
@@ -45,7 +50,12 @@ const TableRow = ({ data, setData }: TableRowProps) => {
   };
 
   const onConfirmClick = () => {
-    // Call Approve API
+    const newDocument: DocumentData = {
+      ...data,
+      isApproved: APPROVED_DOCUMENT,
+    };
+
+    dispatch(updateDocument(newDocument));
   };
 
   return (
@@ -58,24 +68,15 @@ const TableRow = ({ data, setData }: TableRowProps) => {
       <td className="text-xs sm:text-sm">{transcription}</td>
       <td className="text-xs sm:text-sm">{topic}</td>
       <td className="text-xs sm:text-sm">{summary}</td>
-      <td className="text-xs sm:text-sm">{tags.join(",")}</td>
+      <td className="text-xs sm:text-sm">
+        {tags.map((tag) => tag.name).join(", ")}
+      </td>
       <td className="text-right">
         <EditButton onClick={onEditButtonClick} />
       </td>
       <td>
-        {isApproved && (
-          <Button
-            className="mx-4 h-[40px] w-[100px] cursor-not-allowed rounded-3xl bg-[#0B4632] px-4 text-sm font-bold text-white"
-            label="Approved"
-          />
-        )}
-        {!isApproved && (
-          <Button
-            className="mx-4 h-[40px] w-[100px] rounded-3xl bg-[#298F6D] px-4 text-sm font-bold text-white hover:bg-green-700"
-            label={"Approve"}
-            onClick={openModal}
-          />
-        )}
+        {isApproved && <ApprovedButton className="mx-4" />}
+        {!isApproved && <ApproveButton className="mx-4" onClick={openModal} />}
       </td>
 
       {showModal && (

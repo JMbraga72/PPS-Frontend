@@ -3,17 +3,14 @@ import { IoMdAdd as AddIcon } from "react-icons/io";
 import { useSelector } from "react-redux";
 import { DocumentsState } from "../../../redux/slices/documentsSlice";
 import DocumentData from "../../../models/DocumentData";
-import { TagsState } from "../../../redux/slices/tagsSlice";
-import { DocumentTag } from "../../../models/DocumentTag";
 import AddNewTagModal from "../../../components/AddNewTagModal";
+import TagsInput from "./TagsInput";
 
 interface DocumentEditTableProps {
   id: string;
 }
 
 const DocumentEditTable = ({ id }: DocumentEditTableProps) => {
-  const documentTags = useSelector((state: TagsState) => state.tags);
-
   const documentToEdit: DocumentData | undefined = useSelector(
     (state: DocumentsState) => state.documents.find((doc) => doc.id === id),
   );
@@ -72,17 +69,7 @@ const DocumentEditTable = ({ id }: DocumentEditTableProps) => {
                     Tags
                   </td>
                   <td className="flex items-center justify-between px-4 py-1">
-                    <select
-                      id="tags"
-                      className="rounded-md border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value={""}>Choose your Tags</option>
-                      {documentTags.map((tag: DocumentTag) => (
-                        <option key={`tag-${tag.name}`} value={tag.name}>
-                          {tag.name}
-                        </option>
-                      ))}
-                    </select>
+                    <TagsInput tags={documentToEdit.tags} />
 
                     <button
                       className="group rounded-full bg-[#298F6D] p-2 transition-all"

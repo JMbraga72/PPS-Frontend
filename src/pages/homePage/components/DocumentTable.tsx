@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
-
-import DocumentData from "../models/DocumentData";
 import { useDispatch, useSelector } from "react-redux";
+import { DocumentFilters } from "../../../models/DocumentFilters";
 import {
   DocumentsState,
   updateAllDocuments,
   updateDocument,
-} from "../redux/slices/documentsSlice";
-import Checkbox from "../common/Checkbox";
-import TableRow from "../common/TableRow";
-import { DocumentFilters } from "../models/DocumentFilters";
-import { getFilteredDocuments } from "../pages/homePage/helpers/document-page-helper-functions";
+} from "../../../redux/slices/documentsSlice";
+import { getFilteredDocuments } from "../helpers/document-page-helper-functions";
+import DocumentData from "../../../models/DocumentData";
+import Checkbox from "../../../common/Checkbox";
+import TableRow from "../../../common/TableRow";
 
 interface DocumentTableProps {
   currentFilter: DocumentFilters;

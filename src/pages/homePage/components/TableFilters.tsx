@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from "react";
-import { DocumentFilters } from "../models/DocumentFilters";
+import { DocumentFilters } from "../../../models/DocumentFilters";
 
 interface TableFiltersProps {
   currentFilter: DocumentFilters;

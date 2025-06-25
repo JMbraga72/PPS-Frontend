@@ -6,6 +6,7 @@ import {
   APPROVED_DOCUMENT,
   NOT_APPROVED_DOCUMENT,
 } from "../../models/DocumentApprove";
+import { initialTagsState } from "./tagsSlice";
 
 export interface DocumentsState {
   documents: DocumentData[];
@@ -20,7 +21,7 @@ const initialState: DocumentData[] = [
     transcription: "1st Transcription",
     topic: "1st Topic",
     summary: "1st Summary",
-    tags: ["Tags"],
+    tags: [initialTagsState[0], initialTagsState[1]],
     isApproved: APPROVED_DOCUMENT,
   },
   {
@@ -31,7 +32,7 @@ const initialState: DocumentData[] = [
     transcription: "2nd Transcription",
     topic: "2nd Topic",
     summary: "2nd Summary",
-    tags: ["Tags"],
+    tags: [initialTagsState[1], initialTagsState[2]],
     isApproved: NOT_APPROVED_DOCUMENT,
   },
   {
@@ -42,7 +43,7 @@ const initialState: DocumentData[] = [
     transcription: "3th Transcription",
     topic: "3th Topic",
     summary: "3th Summary",
-    tags: ["Tags"],
+    tags: [initialTagsState[3]],
     isApproved: APPROVED_DOCUMENT,
   },
 ];

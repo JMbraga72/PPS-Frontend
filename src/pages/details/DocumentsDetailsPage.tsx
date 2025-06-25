@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Logo2gthr from "../../common/Logo2gthr";
-import DocumentEditTable from "./DocumentEditTable";
+import DocumentEditTable from "./components/DocumentEditTable";
 import Button from "../../common/Button";
 import Modal from "../../common/Modal";
+import { useDispatch } from "react-redux";
+import ApproveButton from "../../components/ApproveButton";
 
 const DocumentsDetailsPage = () => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
 
@@ -48,11 +51,8 @@ const DocumentsDetailsPage = () => {
               onClick={onSaveClick}
               label={"Save"}
             />
-            <Button
-              className="w-[100px] rounded-3xl bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold"
-              onClick={onApproveClick}
-              label={"Approve"}
-            />
+
+            <ApproveButton onClick={onApproveClick} />
           </div>
 
           {showModal && (
