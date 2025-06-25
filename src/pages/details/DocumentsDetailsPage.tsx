@@ -1,67 +1,143 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import Logo2gthr from "../../common/Logo2gthr";
 import DocumentEditTable from "./components/DocumentEditTable";
-import Button from "../../common/Button";
-import Modal from "../../common/Modal";
-import { useDispatch } from "react-redux";
-import ApproveButton from "../../components/ApproveButton";
+import CancelButton from "../../components/buttons/CancelButton";
+import ApproveButton from "../../components/buttons/ApproveButton";
+import SaveButton from "../../components/buttons/SaveButton";
+import DocumentData from "../../models/DocumentData";
+import {
+  DocumentsState,
+  updateDocument,
+} from "../../redux/slices/documentsSlice";
+import areTagsEqual from "./helpers/areTagsEqual";
+import {
+  APPROVED_DOCUMENT,
+  NOT_APPROVED_DOCUMENT,
+} from "../../models/DocumentApprove";
+import ConfirmSaveModal from "../../components/modal/ConfirmSaveModal";
+import ApproveDocumentModal from "../../components/modal/ApproveDocumentModal";
+import ApprovedButton from "../../components/buttons/ApprovedButton";
 
 const DocumentsDetailsPage = () => {
   const dispatch = useDispatch();
+
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const [showModal, setShowModal] = useState(false);
+  const documentToEdit: DocumentData | undefined = useSelector(
+    (state: DocumentsState) => state.documents.find((doc) => doc.id === id),
+  );
+
+  const isApproved: boolean =
+    documentToEdit !== undefined &&
+    documentToEdit.isApproved === APPROVED_DOCUMENT;
+
+  const [selectedTags, setSelectedTags] = useState(documentToEdit?.tags ?? []);
+
+  const [enabledSave, setEnabledSave] = useState(false);
+
+  useEffect(() => {
+    const result =
+      documentToEdit !== undefined &&
+      !areTagsEqual(documentToEdit.tags, selectedTags);
+
+    setEnabledSave(result);
+  }, [documentToEdit?.tags, selectedTags]);
+
+  const [showSaveConfirmModal, setSaveShowConfirmModal] = useState(false);
+  const [showApproveConfirmModal, setShowApproveConfirmModal] = useState(false);
 
   const onBackClick = () => {
     navigate(-1);
   };
 
-  const onModalCancelClick = () => {
-    setShowModal(false);
+  const onApproveClick = () => {
+    setShowApproveConfirmModal(true);
   };
 
-  const onModalConfirmClick = () => {
-    // Update document version to +1
-    // Call save document
+  const onApproveCancelClick = () => {
+    setShowApproveConfirmModal(false);
+  };
+
+  const onApproveConfirmClick = () => {
+    if (!documentToEdit) {
+      return;
+    }
+
+    const updatedDocument: DocumentData = {
+      ...documentToEdit,
+      isApproved: APPROVED_DOCUMENT,
+    };
+
+    dispatch(updateDocument(updatedDocument));
   };
 
   const onSaveClick = () => {
-    //setShowModal(true);
+    setSaveShowConfirmModal(true);
   };
 
-  const onApproveClick = () => {};
+  const onSaveModalCancelClick = () => {
+    setSaveShowConfirmModal(false);
+  };
+
+  const onSaveModalConfirmClick = () => {
+    if (!documentToEdit) {
+      return;
+    }
+
+    // Update document version to +1
+    // Call save document
+    const currentVersion: string = documentToEdit.version;
+
+    const versionNumber: number = +currentVersion.split("v")[1];
+
+    const updatedDocument: DocumentData = {
+      ...documentToEdit,
+      version: `v${versionNumber + 1}`,
+      tags: selectedTags,
+      isApproved: NOT_APPROVED_DOCUMENT,
+    };
+
+    dispatch(updateDocument(updatedDocument));
+  };
 
   return (
     <>
       <Logo2gthr />
-      {id && (
+      {!documentToEdit && <div>Document not found...</div>}
+
+      {documentToEdit && (
         <>
-          <DocumentEditTable id={id} />
+          <DocumentEditTable
+            document={documentToEdit}
+            selectedTags={selectedTags}
+            setSelectedTags={setSelectedTags}
+          />
 
           <div className="mt-4 flex justify-end gap-4">
-            <Button
-              className="w-[100px] rounded-3xl bg-black px-4 py-2 text-white hover:font-bold"
-              onClick={onBackClick}
-              label={"Cancel"}
-            />
-            <Button
-              className="w-[100px] cursor-not-allowed rounded-3xl bg-[#6C6C6C] px-4 py-2 text-white"
-              onClick={onSaveClick}
-              label={"Save"}
-            />
+            <CancelButton onClick={onBackClick} />
 
-            <ApproveButton onClick={onApproveClick} />
+            <SaveButton enabled={enabledSave} onClick={onSaveClick} />
+
+            {isApproved && <ApprovedButton />}
+            {!isApproved && <ApproveButton onClick={onApproveClick} />}
           </div>
 
-          {showModal && (
-            <Modal
-              onCancelClick={onModalCancelClick}
-              onConfirmClick={onModalConfirmClick}
-            >
-              Are you sure you want to save the changes?
-            </Modal>
+          {showSaveConfirmModal && (
+            <ConfirmSaveModal
+              onConfirmClick={onSaveModalConfirmClick}
+              onCancelClick={onSaveModalCancelClick}
+            />
+          )}
+
+          {showApproveConfirmModal && (
+            <ApproveDocumentModal
+              documentName={documentToEdit.documentName}
+              onConfirmClick={onApproveConfirmClick}
+              onCancelClick={onApproveCancelClick}
+            />
           )}
         </>
       )}

@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { IoMdClose as CloseIcon } from "react-icons/io";
 import Button from "../common/Button";
+import { DocumentTag } from "../models/DocumentTag";
+import { v4 as uuidv4 } from "uuid";
+import { format } from "date-fns";
+import { useDispatch } from "react-redux";
+import { addNewTag } from "../redux/slices/tagsSlice";
 
 const NAME_MAX_LENGTH = 50;
 const DESC_MAX_LENGTH = 250;
@@ -11,10 +16,13 @@ const disabledClassName =
   "w-[100px] cursor-not-allowed rounded-3xl bg-[#6C6C6C] px-4 py-2 text-white";
 
 interface AddNewTagModalProps {
+  saveNewTag: (newTag: DocumentTag) => void;
   onClose: () => void;
 }
 
-const AddNewTagModal = ({ onClose }: AddNewTagModalProps) => {
+const AddNewTagModal = ({ saveNewTag, onClose }: AddNewTagModalProps) => {
+  const dispatch = useDispatch();
+
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
 
@@ -26,6 +34,31 @@ const AddNewTagModal = ({ onClose }: AddNewTagModalProps) => {
 
   const onDescriptionChange = (event: any) => {
     setDescription(event.target.value);
+  };
+
+  const onAddClick = () => {
+    const date = new Date();
+
+    const newTag: DocumentTag = {
+      id: uuidv4(),
+      tenantId: "",
+      name,
+      description,
+      timestamp: format(date, "yyyy-MM-dd HH:mm:ss"),
+      rid: "",
+      self: "",
+      eTag: "",
+      attachments: "",
+      ts: 0,
+    };
+
+    // Create new Tag
+    dispatch(addNewTag(newTag));
+
+    // Associate this tag to the current Document
+    saveNewTag(newTag);
+
+    onClose();
   };
 
   return (
@@ -72,6 +105,7 @@ const AddNewTagModal = ({ onClose }: AddNewTagModalProps) => {
         <div className="flex justify-end">
           <Button
             className={enabledBtn ? enabledClassName : disabledClassName}
+            onClick={onAddClick}
             label="Add"
           />
         </div>

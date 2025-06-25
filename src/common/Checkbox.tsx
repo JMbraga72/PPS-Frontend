@@ -1,18 +1,23 @@
 interface CheckboxProps {
+  className?: string;
   checked: boolean;
-  setChecked: () => void;
+  onChange: () => void;
 }
 
-const Checkbox = ({ checked, setChecked }: CheckboxProps) => {
+const Checkbox = ({ className, checked, onChange }: CheckboxProps) => {
+  const defaultProps =
+    "peer h-5 w-5 cursor-pointer appearance-none rounded border border-slate-300 shadow transition-all checked:border-slate-800 checked:bg-slate-800 hover:shadow-md";
+  const classProps = className ? `${className} ${defaultProps}` : defaultProps;
+
   return (
     <div className="inline-flex items-center py-1">
       <label className="relative flex cursor-pointer items-center">
         <input
           type="checkbox"
           checked={checked}
-          className="peer h-5 w-5 cursor-pointer appearance-none rounded border border-slate-300 shadow transition-all checked:border-slate-800 checked:bg-slate-800 hover:shadow-md"
+          className={classProps}
           id="check"
-          onChange={setChecked}
+          onChange={onChange}
         />
         <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform text-white opacity-0 peer-checked:opacity-100">
           <svg

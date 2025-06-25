@@ -1,15 +1,14 @@
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import Checkbox from "./Checkbox";
 import DocumentData from "../models/DocumentData";
-import EditButton from "../components/EditButton";
-import { useNavigate } from "react-router-dom";
-import { useState } from "react";
-import Modal from "./Modal";
+import EditButton from "../components/buttons/EditButton";
 import { APPROVED_DOCUMENT } from "../models/DocumentApprove";
-import { useDispatch } from "react-redux";
 import { updateDocument } from "../redux/slices/documentsSlice";
-import ApproveButton from "../components/ApproveButton";
-import ApprovedButton from "../components/ApprovedButton";
-import Button from "./Button";
+import ApproveButton from "../components/buttons/ApproveButton";
+import ApprovedButton from "../components/buttons/ApprovedButton";
+import ApproveDocumentModal from "../components/modal/ApproveDocumentModal";
 
 interface TableRowProps {
   data: DocumentData;
@@ -61,7 +60,7 @@ const TableRow = ({ data, setData }: TableRowProps) => {
   return (
     <tr className="border-y border-[#DCDCDC]">
       <td>
-        <Checkbox checked={isChecked} setChecked={onCheckedChange} />
+        <Checkbox checked={isChecked} onChange={onCheckedChange} />
       </td>
       <td className="text-left text-xs sm:text-sm">{documentName}</td>
       <td className="text-xs sm:text-sm">{version}</td>
@@ -80,10 +79,11 @@ const TableRow = ({ data, setData }: TableRowProps) => {
       </td>
 
       {showModal && (
-        <Modal onCancelClick={hideModal} onConfirmClick={onConfirmClick}>
-          Are you sure you want to approve the document{" "}
-          <strong>{documentName}</strong>?
-        </Modal>
+        <ApproveDocumentModal
+          documentName={documentName}
+          onConfirmClick={onConfirmClick}
+          onCancelClick={hideModal}
+        />
       )}
     </tr>
   );
