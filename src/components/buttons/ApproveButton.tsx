@@ -7,7 +7,7 @@ interface ApproveButtonProps {
 
 const ApproveButton = ({ className, onClick }: ApproveButtonProps) => {
   const defaultProps =
-    "h-[40px] w-[100px] rounded-3xl bg-[#298F6D] px-4 text-sm text-white hover:bg-green-700 hover:font-bold";
+    "h-[40px] w-[100px] rounded-3xl bg-[#298F6D] px-4 text-semibold text-white hover:bg-green-700 hover:font-bold";
   const classProps = className ? `${className} ${defaultProps}` : defaultProps;
 
   return <Button className={classProps} onClick={onClick} label={"Approve"} />;

@@ -19,6 +19,11 @@ import {
 import ConfirmSaveModal from "../../components/modal/ConfirmSaveModal";
 import ApproveDocumentModal from "../../components/modal/ApproveDocumentModal";
 import ApprovedButton from "../../components/buttons/ApprovedButton";
+import { toast } from "react-toastify";
+import {
+  DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE,
+  SAVE_SUCCESS_MESSAGE,
+} from "../../messages/toast-messages";
 
 const DocumentsDetailsPage = () => {
   const dispatch = useDispatch();
@@ -72,6 +77,8 @@ const DocumentsDetailsPage = () => {
     };
 
     dispatch(updateDocument(updatedDocument));
+
+    toast.success(DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE);
   };
 
   const onSaveClick = () => {
@@ -101,6 +108,8 @@ const DocumentsDetailsPage = () => {
     };
 
     dispatch(updateDocument(updatedDocument));
+
+    toast.success(SAVE_SUCCESS_MESSAGE);
   };
 
   return (

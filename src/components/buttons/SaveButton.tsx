@@ -7,9 +7,9 @@ interface SaveButtonProps {
 
 const SaveButton = ({ enabled, onClick }: SaveButtonProps) => {
   const disabledState =
-    "w-[100px] cursor-not-allowed rounded-3xl bg-[#6C6C6C] px-4 py-2 text-white";
+    "w-[100px] cursor-not-allowed rounded-3xl bg-[#6C6C6C] px-4 py-2 text-white text-semibold";
   const enabledState =
-    "w-[100px] rounded-3xl bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
+    "w-[100px] rounded-3xl bg-[#298F6D] px-4 py-2 text-white text-semibold hover:bg-green-700 hover:font-bold";
 
   return (
     <Button
