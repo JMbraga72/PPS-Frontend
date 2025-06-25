@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import Logo2gthr from "../../common/Logo2gthr";
 import DocumentEditTable from "./components/DocumentEditTable";
-import Modal from "../../common/Modal";
 import CancelButton from "../../components/buttons/CancelButton";
 import ApproveButton from "../../components/buttons/ApproveButton";
 import SaveButton from "../../components/buttons/SaveButton";
@@ -13,6 +12,13 @@ import {
   updateDocument,
 } from "../../redux/slices/documentsSlice";
 import areTagsEqual from "./helpers/areTagsEqual";
+import {
+  APPROVED_DOCUMENT,
+  NOT_APPROVED_DOCUMENT,
+} from "../../models/DocumentApprove";
+import ConfirmSaveModal from "../../components/modal/ConfirmSaveModal";
+import ApproveDocumentModal from "../../components/modal/ApproveDocumentModal";
+import ApprovedButton from "../../components/buttons/ApprovedButton";
 
 const DocumentsDetailsPage = () => {
   const dispatch = useDispatch();
@@ -23,6 +29,10 @@ const DocumentsDetailsPage = () => {
   const documentToEdit: DocumentData | undefined = useSelector(
     (state: DocumentsState) => state.documents.find((doc) => doc.id === id),
   );
+
+  const isApproved: boolean =
+    documentToEdit !== undefined &&
+    documentToEdit.isApproved === APPROVED_DOCUMENT;
 
   const [selectedTags, setSelectedTags] = useState(documentToEdit?.tags ?? []);
 
@@ -36,17 +46,43 @@ const DocumentsDetailsPage = () => {
     setEnabledSave(result);
   }, [documentToEdit?.tags, selectedTags]);
 
-  const [showModal, setShowModal] = useState(false);
+  const [showSaveConfirmModal, setSaveShowConfirmModal] = useState(false);
+  const [showApproveConfirmModal, setShowApproveConfirmModal] = useState(false);
 
   const onBackClick = () => {
     navigate(-1);
   };
 
-  const onModalCancelClick = () => {
-    setShowModal(false);
+  const onApproveClick = () => {
+    setShowApproveConfirmModal(true);
   };
 
-  const onModalConfirmClick = () => {
+  const onApproveCancelClick = () => {
+    setShowApproveConfirmModal(false);
+  };
+
+  const onApproveConfirmClick = () => {
+    if (!documentToEdit) {
+      return;
+    }
+
+    const updatedDocument: DocumentData = {
+      ...documentToEdit,
+      isApproved: APPROVED_DOCUMENT,
+    };
+
+    dispatch(updateDocument(updatedDocument));
+  };
+
+  const onSaveClick = () => {
+    setSaveShowConfirmModal(true);
+  };
+
+  const onSaveModalCancelClick = () => {
+    setSaveShowConfirmModal(false);
+  };
+
+  const onSaveModalConfirmClick = () => {
     if (!documentToEdit) {
       return;
     }
@@ -61,16 +97,11 @@ const DocumentsDetailsPage = () => {
       ...documentToEdit,
       version: `v${versionNumber + 1}`,
       tags: selectedTags,
+      isApproved: NOT_APPROVED_DOCUMENT,
     };
 
     dispatch(updateDocument(updatedDocument));
   };
-
-  const onSaveClick = () => {
-    setShowModal(true);
-  };
-
-  const onApproveClick = () => {};
 
   return (
     <>
@@ -90,16 +121,23 @@ const DocumentsDetailsPage = () => {
 
             <SaveButton enabled={enabledSave} onClick={onSaveClick} />
 
-            <ApproveButton onClick={onApproveClick} />
+            {isApproved && <ApprovedButton />}
+            {!isApproved && <ApproveButton onClick={onApproveClick} />}
           </div>
 
-          {showModal && (
-            <Modal
-              onCancelClick={onModalCancelClick}
-              onConfirmClick={onModalConfirmClick}
-            >
-              Are you sure you want to save the changes?
-            </Modal>
+          {showSaveConfirmModal && (
+            <ConfirmSaveModal
+              onConfirmClick={onSaveModalConfirmClick}
+              onCancelClick={onSaveModalCancelClick}
+            />
+          )}
+
+          {showApproveConfirmModal && (
+            <ApproveDocumentModal
+              documentName={documentToEdit.documentName}
+              onConfirmClick={onApproveConfirmClick}
+              onCancelClick={onApproveCancelClick}
+            />
           )}
         </>
       )}

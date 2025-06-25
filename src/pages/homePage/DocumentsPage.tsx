@@ -7,6 +7,7 @@ import Modal from "../../common/Modal";
 import { DocumentFilters } from "../../models/DocumentFilters";
 import TableFilters from "./components/TableFilters";
 import DocumentTable from "./components/DocumentTable";
+import ApproveAllDocumentsModal from "../../components/modal/ApproveAllDocumentsModal";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -61,9 +62,10 @@ const DocumentsPage = () => {
       <DocumentTable currentFilter={currentFilter} />
 
       {showModal && (
-        <Modal onCancelClick={onCancelClick} onConfirmClick={onConfirmClick}>
-          Are you sure you want to approve all selected documents?
-        </Modal>
+        <ApproveAllDocumentsModal
+          onConfirmClick={onConfirmClick}
+          onCancelClick={onCancelClick}
+        />
       )}
     </div>
   );

@@ -44,9 +44,7 @@ const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(
   <MsalProvider instance={msalInstance}>
     <Provider store={appStore}>
-      <AuthWrapper>
-        <App />
-      </AuthWrapper>
+      <App />
     </Provider>
   </MsalProvider>,
 );

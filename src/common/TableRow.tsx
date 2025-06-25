@@ -4,11 +4,11 @@ import { useNavigate } from "react-router-dom";
 import Checkbox from "./Checkbox";
 import DocumentData from "../models/DocumentData";
 import EditButton from "../components/buttons/EditButton";
-import Modal from "./Modal";
 import { APPROVED_DOCUMENT } from "../models/DocumentApprove";
 import { updateDocument } from "../redux/slices/documentsSlice";
 import ApproveButton from "../components/buttons/ApproveButton";
 import ApprovedButton from "../components/buttons/ApprovedButton";
+import ApproveDocumentModal from "../components/modal/ApproveDocumentModal";
 
 interface TableRowProps {
   data: DocumentData;
@@ -79,10 +79,11 @@ const TableRow = ({ data, setData }: TableRowProps) => {
       </td>
 
       {showModal && (
-        <Modal onCancelClick={hideModal} onConfirmClick={onConfirmClick}>
-          Are you sure you want to approve the document{" "}
-          <strong>{documentName}</strong>?
-        </Modal>
+        <ApproveDocumentModal
+          documentName={documentName}
+          onConfirmClick={onConfirmClick}
+          onCancelClick={hideModal}
+        />
       )}
     </tr>
   );
