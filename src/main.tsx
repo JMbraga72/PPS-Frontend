@@ -5,7 +5,7 @@ import { Provider } from "react-redux";
 import { appStore } from "./redux/store/app.redux.store";
 import { MsalProvider } from "@azure/msal-react";
 import { PublicClientApplication } from "@azure/msal-browser";
-import { environment, msalConfig } from "./auth.config";
+import { msalConfig } from "./auth.config";
 import AuthWrapper from "./components/AuthWrapper";
 
 export const msalInstance = new PublicClientApplication(msalConfig);
