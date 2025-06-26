@@ -42,9 +42,9 @@ const DocumentTable = ({ currentFilter }: DocumentTableProps) => {
   }, [globalChecked]);
 
   return (
-    <div className="my-2 overflow-x-auto">
-      <div className="border border-[#DCDCDC] md:overflow-x-hidden md:rounded-2xl">
-        <table className="min-w-full divide-y text-center">
+    <div className="my-2">
+      <div className="overflow-x-auto border border-[#DCDCDC] md:overflow-x-hidden md:rounded-2xl">
+        <table className="w-full divide-y text-center">
           <thead className="bg-black font-semibold text-white">
             <tr>
               <th className="px-1 py-2 sm:px-2">

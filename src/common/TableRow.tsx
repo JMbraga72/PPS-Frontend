@@ -62,7 +62,7 @@ const TableRow = ({ data, setData }: TableRowProps) => {
   };
 
   return (
-    <tr className="border-y border-[#DCDCDC]">
+    <tr className="border border-[#DCDCDC]">
       <td>
         <Checkbox checked={isChecked} onChange={onCheckedChange} />
       </td>
