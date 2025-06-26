@@ -6,9 +6,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     allowedHosts: [
-      "wap-fte-dev-frc01.azurewebsites.net",
       "wap-fte-dev-frc02.azurewebsites.net",
-      "wap-bke-dev-frc01.azurewebsites.net",
+      "wap-fte-qua-frc02.azurewebsites.net",
+      "wap-fte-prd-frc02.azurewebsites.net",
       "devapp.conversational2gthr.com",
     ],
     hmr: {
