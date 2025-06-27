@@ -3,10 +3,12 @@ import Profile from "./Profile";
 
 const Header = () => {
   return (
-    <div className="flex w-full justify-between rounded-sm border-b-2 border-b-gray-300 p-2">
-      <Profile />
-      <AuthButton />
-    </div>
+    <header className="h-20 bg-white p-4 shadow-md">
+      <div className="flex w-full items-center justify-between">
+        <Profile />
+        <AuthButton />
+      </div>
+    </header>
   );
 };
 
