@@ -56,7 +56,7 @@ function AssistenteVirtual() {
     enableLanguages: true,
     pluginsTitleOption: true,
   });
-  const [backgroundColor, setBackgroundColor] = useState("");
+  const [backgroundColor, setBackgroundColor] = useState("#F5F4ED");
   const sidebarRef = useRef<HTMLDivElement>(null);
   const languageDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -260,9 +260,7 @@ function AssistenteVirtual() {
 
   return (
     <div
-      className={
-        "flex flex-col dark:bg-neutral-950 " + `bg-[${backgroundColor}]`
-      }
+      className={`flex flex-col bg-[${backgroundColor}] dark:bg-neutral-950"`}
     >
       {/* Header */}
       <header className="h-20 bg-white p-4 shadow-md dark:bg-neutral-900 md:h-24">
