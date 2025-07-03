@@ -12,6 +12,8 @@ import ChatComponent from "./ChatComponent";
 import FilesProcessing from "./FilesProcessing";
 import { fetchAndUpdateCSSVariables } from "./cssUtils";
 
+import ClientConfig from "../../public/client.config.json";
+
 type Language = {
   code: string;
   label: string;
@@ -56,7 +58,7 @@ function AssistenteVirtual() {
     enableLanguages: true,
     pluginsTitleOption: true,
   });
-  const [backgroundColor, setBackgroundColor] = useState("#F5F4ED");
+
   const sidebarRef = useRef<HTMLDivElement>(null);
   const languageDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -134,7 +136,7 @@ function AssistenteVirtual() {
       try {
         const response = await fetch("/client.config.json");
         const data = await response.json();
-        setBackgroundColor(data.backGroundColor);
+
         // Set general configuration
         if (data.enableFeatures) {
           setFeaturesStates({
@@ -260,7 +262,7 @@ function AssistenteVirtual() {
 
   return (
     <div
-      className={`flex flex-col bg-[${backgroundColor}] dark:bg-neutral-950"`}
+      className={`dark:bg-neutral-950" flex flex-col bg-[${ClientConfig.backGroundColor}]`}
     >
       {/* Header */}
       <header className="h-20 bg-white p-4 shadow-md dark:bg-neutral-900 md:h-24">
@@ -271,6 +273,8 @@ function AssistenteVirtual() {
               src={logo}
               alt={tabText}
               className="h-[var(--logo-mobile-width)] flex-shrink-0 md:h-[var(--logo-width)]"
+              width={ClientConfig.logoWidth}
+              height={ClientConfig.logoWidth}
             />
           </div>
           {/* Title */}
@@ -368,7 +372,7 @@ function AssistenteVirtual() {
 
       {/* Language Selection and Chat Box */}
       {isConfigLoaded && showLanguageSelection ? (
-        <div className="flex h-[calc(100vh-5rem)] flex-grow flex-col items-center justify-center border-2 border-neutral-400 bg-neutral-100 p-4 dark:border-neutral-600 dark:bg-neutral-900 md:h-[calc(100vh-6rem)]">
+        <div className="flex h-[calc(100vh-5rem)] flex-grow flex-col items-center justify-center border-2 border-neutral-400 p-4 dark:border-neutral-600 dark:bg-neutral-900 md:h-[calc(100vh-6rem)]">
           <h2 className="text-lg font-semibold text-neutral-900 dark:text-white md:text-xl">
             Welcome to our chat
           </h2>
@@ -394,7 +398,7 @@ function AssistenteVirtual() {
         </div>
       ) : (
         activedPlugin === null && (
-          <div className="flex h-[calc(100vh-5rem)] flex-grow flex-col items-center justify-center border-2 border-neutral-400 bg-neutral-100 p-4 dark:border-neutral-600 dark:bg-neutral-900 md:h-[calc(100vh-6rem)] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#d0d0d0] [&::-webkit-scrollbar-thumb]:hover:bg-[#acabab] dark:[&::-webkit-scrollbar-thumb]:bg-[#414141] dark:[&::-webkit-scrollbar-thumb]:hover:bg-[#2a2a2a] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#d0d0d0]/20 dark:[&::-webkit-scrollbar-track]:bg-[#414141]/20 [&::-webkit-scrollbar]:w-2">
+          <div className="flex h-[calc(100vh-5rem)] flex-grow flex-col items-center justify-center border-2 border-neutral-400 p-4 dark:border-neutral-600 dark:bg-neutral-900 md:h-[calc(100vh-6rem)] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#d0d0d0] [&::-webkit-scrollbar-thumb]:hover:bg-[#acabab] dark:[&::-webkit-scrollbar-thumb]:bg-[#414141] dark:[&::-webkit-scrollbar-thumb]:hover:bg-[#2a2a2a] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#d0d0d0]/20 dark:[&::-webkit-scrollbar-track]:bg-[#414141]/20 [&::-webkit-scrollbar]:w-2">
             {featuresStates.pluginsTitleOption && (
               <h1 className="mb-6 text-center text-2xl font-bold text-neutral-800 dark:text-neutral-200">
                 {pluginsTitle}
@@ -447,10 +451,10 @@ function AssistenteVirtual() {
 
       {pluginType === "chatbot" && activedPlugin && (
         <div
-          className={`flex h-[calc(100vh-5rem)] flex-grow items-center justify-center p-4 md:h-[calc(100vh-6rem)] ${!showSidebar} `}
+          className={`flex h-[calc(100vh-5rem)] flex-grow items-center justify-center p-4 md:h-[calc(100vh-6rem)]`}
         >
           <div
-            className={`flex h-full w-full ${showSidebar ? "justify-start" : "justify-center"} `}
+            className={`flex h-full w-full bg-[${ClientConfig.backGroundColor}] ${showSidebar ? "justify-start" : "justify-center"} `}
           >
             <div
               className={`flex h-full w-full max-w-4xl flex-col bg-white text-center shadow-lg dark:bg-black ${showSidebar ? "w-[calc(100vw-12rem)]" : "w-full max-w-4xl"} `}
