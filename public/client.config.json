@@ -1,5 +1,4 @@
 {
-  "backGroundColor": "#F5F4ED",
   "clientColor": "#478CEB",
   "clientColorDark": "#b0522a",
   "logoWidth": "64px",
@@ -10,9 +9,11 @@
   "logo": "https://png.pngtree.com/png-clipart/20240508/original/pngtree-artificial-intelligence-logo-png-image_15034966.png",
   "favicon": "https://png.pngtree.com/png-clipart/20230411/original/pngtree-artificial-intelligence-robot-illustration-png-image_9047239.png",
   "setupApi": "https://wap-bke-dev-frc01.azurewebsites.net/setup_api",
+  "feedbackApi": "https://wap-bke-dev-frc01.azurewebsites.net/feedback",
   "inputEnable": true,
   "preferedLanguage": "en",
   "enableFeatures": {
+    "enableFeedback": true,
     "enableNewChat": true,
     "enableDarkMode": true,
     "pluginsTitleOption": false,

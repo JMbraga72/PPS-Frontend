@@ -12,8 +12,6 @@ import ChatComponent from "./ChatComponent";
 import FilesProcessing from "./FilesProcessing";
 import { fetchAndUpdateCSSVariables } from "./cssUtils";
 
-import ClientConfig from "../../public/client.config.json";
-
 type Language = {
   code: string;
   label: string;
@@ -261,9 +259,7 @@ function AssistenteVirtual() {
   }, [showSidebar]);
 
   return (
-    <div
-      className={`dark:bg-neutral-950" flex flex-col bg-[${ClientConfig.backGroundColor}]`}
-    >
+    <div className={`dark:bg-neutral-950" flex flex-col bg-[#F5F4ED]`}>
       {/* Header */}
       <header className="h-20 bg-white p-4 shadow-md dark:bg-neutral-900 md:h-24">
         <div className="flex w-full items-center justify-between gap-4">
@@ -273,8 +269,8 @@ function AssistenteVirtual() {
               src={logo}
               alt={tabText}
               className="h-[var(--logo-mobile-width)] flex-shrink-0 md:h-[var(--logo-width)]"
-              width={ClientConfig.logoWidth}
-              height={ClientConfig.logoWidth}
+              width={"64px"}
+              height={"64px"}
             />
           </div>
           {/* Title */}
@@ -454,7 +450,7 @@ function AssistenteVirtual() {
           className={`flex h-[calc(100vh-5rem)] flex-grow items-center justify-center p-4 md:h-[calc(100vh-6rem)]`}
         >
           <div
-            className={`flex h-full w-full bg-[${ClientConfig.backGroundColor}] ${showSidebar ? "justify-start" : "justify-center"} `}
+            className={`flex h-full w-full bg-[#F5F4ED] ${showSidebar ? "justify-start" : "justify-center"} `}
           >
             <div
               className={`flex h-full w-full max-w-4xl flex-col bg-white text-center shadow-lg dark:bg-black ${showSidebar ? "w-[calc(100vw-12rem)]" : "w-full max-w-4xl"} `}

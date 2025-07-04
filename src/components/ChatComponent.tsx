@@ -21,8 +21,12 @@ import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
 import { useLanguageContext } from "./LanguageContext";
 import "./styles.css";
+import { SessionType } from "../models/SessionType";
+import { FeatureStates } from "../models/FeatureStates";
+import FeedbackComponent from "./FeedbackComponent";
 
 interface Message {
+  id?: string;
   text: string;
   files: File[];
   images: string[];
@@ -50,6 +54,7 @@ function ChatComponent({
   setActivedPlugin,
   selectedLanguage,
 }: ChatComponentProps) {
+  const [feedbackApi, setFeedbackApi] = useState<string>("");
   const [inputText, setInputText] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isUserAtBottom, setIsUserAtBottom] = useState<boolean>(true);
@@ -350,13 +355,14 @@ function ChatComponent({
   // }, [languageData]);
 
   //  Valores defualt para as features configuráveis pelo json
-  const [featuresStates, setFeaturesStates] = useState({
+  const [featuresStates, setFeaturesStates] = useState<FeatureStates>({
     enableFiles: true,
     enableImages: true,
     enableExpiredNotification: false,
     enableExpiredPopup: true,
     enableEndedNotification: true,
     enableEndedPopup: false,
+    enableFeedback: false,
     displayAgents: true,
   });
 
@@ -366,20 +372,27 @@ function ChatComponent({
       try {
         const response = await fetch("/client.config.json");
         const data = await response.json();
-        if (data.enableFeatures) {
+
+        const features = data.enableFeatures;
+
+        if (features) {
           setFeaturesStates({
-            enableFiles: data.enableFeatures.enableFiles ?? true,
-            enableImages: data.enableFeatures.enableImages ?? true,
+            enableFiles: features.enableFiles ?? true,
+            enableImages: features.enableImages ?? true,
             enableExpiredNotification:
-              data.enableFeatures.enableExpiredNotification ?? false,
-            enableExpiredPopup: data.enableFeatures.enableExpiredPopup ?? true,
-            enableEndedNotification:
-              data.enableFeatures.enableEndedNotification ?? true,
-            enableEndedPopup: data.enableFeatures.enableEndedPopup ?? false,
-            displayAgents: data.enableFeatures.displayAgents ?? true,
+              features.enableExpiredNotification ?? false,
+            enableExpiredPopup: features.enableExpiredPopup ?? true,
+            enableEndedNotification: features.enableEndedNotification ?? true,
+            enableEndedPopup: features.enableEndedPopup ?? false,
+            displayAgents: features.displayAgents ?? true,
+            enableFeedback: features.enableFeedback ?? false,
           });
         }
-        // setSetupApi(data.setupApi || '');
+
+        if (data.feedbackApi) {
+          setFeedbackApi(data.feedbackApi);
+        }
+
         console.log("Language Data:", data);
       } catch (error) {
         console.error("Error fetching button states:", error);
@@ -387,6 +400,7 @@ function ChatComponent({
         setIsConfigLoaded(true); // Mark as loaded
       }
     };
+
     updateFeaturesStates();
   }, []);
 
@@ -478,12 +492,9 @@ function ChatComponent({
 
       const formData = new FormData();
 
-      formData.append("user_input", "");
       formData.append("timestamp", getFormattedTimestamp());
       formData.append("session_id", sessionId);
       formData.append("token", token);
-      formData.append("language", selectedLanguage);
-      formData.append("body", "");
       formData.append(
         "orch_config_id",
         activedPlugin?.PluginKeys.orch_config_id || "",
@@ -500,7 +511,7 @@ function ChatComponent({
         },
       });
 
-      if (response.data === "SESSION_EXPIRED") {
+      if (response.data === SessionType.EXPIRED) {
         setIsSessionExpired(true);
       }
     } catch (error) {
@@ -510,9 +521,13 @@ function ChatComponent({
 
   //Executa a função acima de x em x tempo
   useEffect(() => {
-    const intervalId = setInterval(() => {
-      checkBackendSessionStatus();
-    }, 60 * 1000); // 1 minute
+    const intervalId = setInterval(
+      () => {
+        checkBackendSessionStatus();
+      },
+      10 * 60 * 1000,
+    ); // 10 minute
+
     return () => clearInterval(intervalId);
   }, [activedPlugin, sessionId]);
 
@@ -686,6 +701,14 @@ function ChatComponent({
                     )}
                   </div>
                 )}
+
+                {/* Feedback buttons */}
+                {featuresStates.enableFeedback && (
+                  <FeedbackComponent
+                    messageId={message.id ?? ""}
+                    feedbackApi={feedbackApi}
+                  />
+                )}
               </div>
             </div>
           ) : null,
@@ -705,6 +728,7 @@ function ChatComponent({
         )}
         <div ref={messagesEndRef} />
       </div>
+
       <div className="h-auto rounded-lg bg-white p-4 dark:bg-neutral-800">
         <div className="relative flex flex-col">
           {/* Session Expired Notification */}
@@ -724,6 +748,7 @@ function ChatComponent({
               </div>
             </div>
           )}
+
           {/* Chat Ended Notification */}
           {isEndChat && featuresStates.enableEndedNotification && (
             <div className="flex w-full items-center justify-center rounded-md border border-[var(--client-color)] bg-white p-4 text-center text-black">
