@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Button from "../../common/Button";
 import Logo2gthr from "../../common/Logo2gthr";
@@ -6,7 +6,6 @@ import {
   DocumentsState,
   updateAllDocuments,
 } from "../../redux/slices/documentsSlice";
-import Modal from "../../common/Modal";
 import { DocumentFilters } from "../../models/DocumentFilters";
 import TableFilters from "./components/TableFilters";
 import DocumentTable from "./components/DocumentTable";
@@ -20,6 +19,8 @@ import {
   ALL_DOCUMENTS_HAVE_BEEN_APPROVED_SUCCESS_MESSAGE,
   DOCUMENT_ALREADY_BEEN_APPROVED_WARN_MESSAGE,
 } from "../../messages/toast-messages";
+import { IoMdRefreshCircle as RefreshButton } from "react-icons/io";
+import CircularProgress from "@mui/material/CircularProgress";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -37,6 +38,8 @@ const DocumentsPage = () => {
 
   const [showModal, setShowModal] = useState(false);
   const documents = useSelector((state: DocumentsState) => state.documents);
+
+  const [loading, setLoading] = useState(false);
 
   const [currentFilter, setCurrentFilter] = useState(options[0]);
 
@@ -71,6 +74,25 @@ const DocumentsPage = () => {
     toast.success(ALL_DOCUMENTS_HAVE_BEEN_APPROVED_SUCCESS_MESSAGE);
   };
 
+  const onRefreshButtonClick = () => {
+    setLoading(true);
+  };
+
+  useEffect(() => {
+    if (!loading) {
+      return;
+    }
+
+    const timeoutId = setTimeout(() => {
+      // Request Documents data again from API...
+      setLoading(false);
+    }, 1000);
+
+    return () => {
+      clearTimeout(timeoutId);
+    };
+  }, [loading]);
+
   const enabled: boolean = documents.some((d) => d.isChecked);
 
   return (
@@ -84,6 +106,11 @@ const DocumentsPage = () => {
         />
 
         <div className="flex justify-end">
+          <RefreshButton
+            className="cursor-pointer"
+            size={40}
+            onClick={onRefreshButtonClick}
+          />
           <Button
             className={enabled ? enabledClassName : disabledClassName}
             label={"Approve"}
@@ -92,7 +119,12 @@ const DocumentsPage = () => {
         </div>
       </div>
 
-      <DocumentTable currentFilter={currentFilter} />
+      {loading && (
+        <div className="m-4 flex justify-center">
+          <CircularProgress color="success" />
+        </div>
+      )}
+      {!loading && <DocumentTable currentFilter={currentFilter} />}
 
       {showModal && (
         <ApproveAllDocumentsModal
