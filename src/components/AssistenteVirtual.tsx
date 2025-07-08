@@ -261,18 +261,9 @@ function AssistenteVirtual() {
   return (
     <div className={`dark:bg-neutral-950" flex flex-col bg-[#F5F4ED]`}>
       {/* Header */}
-      <header className="h-20 bg-white p-4 shadow-md dark:bg-neutral-900 md:h-24">
+      <header className="h-20 bg-white p-6 shadow-md dark:bg-neutral-900 md:h-24">
         <div className="flex w-full items-center justify-between gap-4">
-          {/* Logo */}
-          <div className="flex min-w-0 items-center">
-            <img
-              src={logo}
-              alt={tabText}
-              className="h-[var(--logo-mobile-width)] flex-shrink-0 md:h-[var(--logo-width)]"
-              width={"64px"}
-              height={"64px"}
-            />
-          </div>
+          <div></div>
           {/* Title */}
           <h1 className="absolute left-1/2 w-40 -translate-x-1/2 transform text-center text-sm font-semibold text-[var(--client-color)] dark:text-[var(--client-color-dark)] md:w-auto md:text-xl">
             {title}
