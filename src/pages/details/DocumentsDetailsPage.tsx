@@ -114,7 +114,6 @@ const DocumentsDetailsPage = () => {
 
   return (
     <>
-      <Logo2gthr />
       {!documentToEdit && <div>Document not found...</div>}
 
       {documentToEdit && (

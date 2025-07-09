@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Button from "../../common/Button";
-import Logo2gthr from "../../common/Logo2gthr";
 import {
   DocumentsState,
   updateAllDocuments,
@@ -97,8 +96,6 @@ const DocumentsPage = () => {
 
   return (
     <div className="flex flex-col">
-      <Logo2gthr />
-
       <div className="flex justify-between">
         <TableFilters
           currentFilter={currentFilter}
