@@ -259,7 +259,9 @@ function AssistenteVirtual() {
   }, [showSidebar]);
 
   return (
-    <div className={`dark:bg-neutral-950" flex flex-col bg-[#F5F4ED]`}>
+    <div
+      className={`dark:bg-neutral-950" flex flex-col bg-[#F5F4ED] dark:bg-neutral-900`}
+    >
       {/* Header */}
       <header className="h-20 bg-white p-6 shadow-md dark:bg-neutral-900 md:h-24">
         <div className="flex w-full items-center justify-between gap-4">
@@ -441,10 +443,10 @@ function AssistenteVirtual() {
           className={`flex h-[calc(100vh-5rem)] flex-grow items-center justify-center p-4 md:h-[calc(100vh-6rem)]`}
         >
           <div
-            className={`flex h-full w-full bg-[#F5F4ED] ${showSidebar ? "justify-start" : "justify-center"} `}
+            className={`flex h-full w-full bg-[#F5F4ED] dark:bg-neutral-900 ${showSidebar ? "justify-start" : "justify-center"} `}
           >
             <div
-              className={`flex h-full w-full max-w-4xl flex-col bg-white text-center shadow-lg dark:bg-black ${showSidebar ? "w-[calc(100vw-12rem)]" : "w-full max-w-4xl"} `}
+              className={`flex h-full w-full max-w-4xl flex-col bg-white text-center shadow-lg dark:bg-neutral-900 ${showSidebar ? "w-[calc(100vw-12rem)]" : "w-full max-w-4xl"} `}
             >
               <ChatComponent
                 activedPlugin={activedPlugin}
