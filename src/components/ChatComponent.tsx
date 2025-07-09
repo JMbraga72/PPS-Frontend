@@ -465,14 +465,11 @@ function ChatComponent({
     if (isSessionExpired) {
       setInputEnable(false); // Block the chat when the session expires
     }
-  }, [isSessionExpired]);
 
-  // Desativar caixa de texto quando a sessão termina
-  useEffect(() => {
     if (isEndChat) {
       setInputEnable(false); // Block the chat when the chat ends
     }
-  }, [isEndChat]);
+  }, [isEndChat, isSessionExpired]);
 
   //Pedido para verificar se a sessão ainda está válida
   const checkBackendSessionStatus = async () => {
@@ -526,7 +523,7 @@ function ChatComponent({
         checkBackendSessionStatus();
       },
       10 * 60 * 1000,
-    ); // 10 minute
+    ); // 10 minutes
 
     return () => clearInterval(intervalId);
   }, [activedPlugin, sessionId]);

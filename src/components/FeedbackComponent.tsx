@@ -20,7 +20,7 @@ const FeedbackComponent = ({
 
   const sendFeedbackToBackend = async (
     messageId: string,
-    feedback: "like" | "dislike" | null,
+    feedback: Feedback | null,
   ) => {
     try {
       await fetch(feedbackApi, {
