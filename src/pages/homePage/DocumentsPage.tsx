@@ -26,7 +26,7 @@ const enabledClassName =
 const disabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#6C6C6C] px-4 py-2 text-white cursor-not-allowed";
 
-const options = [
+const options: DocumentFilters[] = [
   DocumentFilters.All,
   DocumentFilters.APPROVED,
   DocumentFilters.NOT_APPROVED,
@@ -83,7 +83,7 @@ const DocumentsPage = () => {
     }
 
     const timeoutId = setTimeout(() => {
-      // Request Documents data again from API...
+      // HTTP API Request: Request Documents data again from API...
       setLoading(false);
     }, 1000);
 
@@ -117,7 +117,7 @@ const DocumentsPage = () => {
       </div>
 
       {loading && (
-        <div className="m-4 flex justify-center">
+        <div className="m-8 flex justify-center">
           <CircularProgress color="success" />
         </div>
       )}

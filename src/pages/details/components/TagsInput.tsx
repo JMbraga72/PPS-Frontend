@@ -16,6 +16,8 @@ const TagsInput = ({ selectedTags, setSelectedTags }: TagsInputProps) => {
 
   const [showSelectTagsModal, setShowSelectTagsModal] = useState(false);
 
+  const marginTop = documentTags.length * 54;
+
   const toggleOption = (tag: DocumentTag) => {
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((v) => v !== tag) : [...prev, tag],
@@ -52,7 +54,9 @@ const TagsInput = ({ selectedTags, setSelectedTags }: TagsInputProps) => {
         </div>
 
         {showSelectTagsModal && (
-          <div className="absolute z-10 ml-4 mt-[270px] rounded border border-gray-300 bg-white shadow-lg">
+          <div
+            className={`absolute z-10 ml-4 mt-[${marginTop}px] rounded border border-gray-300 bg-white shadow-lg`}
+          >
             {documentTags.map((tag: DocumentTag) => (
               <label
                 key={tag.id}
