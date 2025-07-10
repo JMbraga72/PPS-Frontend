@@ -1,9 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import {
-  PluginMeta,
-  PluginRequest,
-  PluginKeys,
-} from "../models/requests/PluginApi";
+import { PluginMeta, PluginKeys } from "../models/requests/PluginApi";
 import { FaFileAlt } from "react-icons/fa";
 import {
   FiImage,
@@ -26,7 +22,7 @@ import { FeatureStates } from "../models/FeatureStates";
 import FeedbackComponent from "./FeedbackComponent";
 
 interface Message {
-  id?: string;
+  id?: string; // ID da Mensagem
   text: string;
   files: File[];
   images: string[];

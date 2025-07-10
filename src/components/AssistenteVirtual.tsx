@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { FaSun, FaMoon, FaLanguage } from "react-icons/fa";
+import { FaSun, FaMoon } from "react-icons/fa";
 import { RiChatNewFill } from "react-icons/ri";
 import {
   PluginMeta,
@@ -7,16 +7,12 @@ import {
   PluginKeys,
 } from "../models/requests/PluginApi";
 import axios from "axios";
-import { MdMenu } from "react-icons/md";
 import ChatComponent from "./ChatComponent";
 import FilesProcessing from "./FilesProcessing";
 import { fetchAndUpdateCSSVariables } from "./cssUtils";
-
-type Language = {
-  code: string;
-  label: string;
-  flag: string;
-};
+import AppHeader from "./header/AppHeader";
+import { FeatureStates } from "../models/FeatureStates";
+import { Language } from "../models/Language";
 
 function AssistenteVirtual() {
   const [inputEnable, setInputEnable] = useState<boolean>(true);
@@ -31,8 +27,7 @@ function AssistenteVirtual() {
   });
   const [showSidebar, setShowSidebar] = useState<boolean>(false); //Chat Component
   const [isSidebarOpen, setIsSidebarOpen] = useState(false); // FilesProcessing
-  const [showLanguageDropdown, setShowLanguageDropdown] =
-    useState<boolean>(false);
+
   const [language, setLanguage] = useState<string | null>(null); // No default language
   const [showLanguageSelection, setShowLanguageSelection] =
     useState<boolean>(true); // Start with language selection
@@ -50,15 +45,22 @@ function AssistenteVirtual() {
   });
   const [pluginType, setPluginType] = useState<string>("");
   const [pluginKeys, setPluginKeys] = useState<PluginKeys | null>(null);
-  const [featuresStates, setFeaturesStates] = useState({
+  const [featuresStates, setFeaturesStates] = useState<FeatureStates>({
+    enableFiles: false,
+    enableImages: false,
     enableNewChat: true, // default values
     enableDarkMode: true,
     enableLanguages: true,
     pluginsTitleOption: true,
+    enableExpiredNotification: true,
+    enableExpiredPopup: true,
+    enableEndedNotification: true,
+    enableEndedPopup: true,
+    enableFeedback: true,
+    displayAgents: true,
   });
 
   const sidebarRef = useRef<HTMLDivElement>(null);
-  const languageDropdownRef = useRef<HTMLDivElement>(null);
 
   // Reload da página para criar novo chat
   const createNewChat = async () => {
@@ -84,7 +86,6 @@ function AssistenteVirtual() {
       }
       return prevLanguage; // No change if the same language is selected
     });
-    setShowLanguageDropdown(false); // Close dropdown after selection
   };
 
   // Atualizar linguagem selecionada na seleção de línguas (pop-up inicial)
@@ -138,10 +139,7 @@ function AssistenteVirtual() {
         // Set general configuration
         if (data.enableFeatures) {
           setFeaturesStates({
-            enableNewChat: data.enableFeatures.enableNewChat ?? true,
-            enableDarkMode: data.enableFeatures.enableDarkMode ?? true,
-            enableLanguages: data.enableFeatures.enableLanguages ?? true,
-            pluginsTitleOption: data.enableFeatures.pluginsTitleOption ?? true,
+            ...data.enableFeatures,
           });
         }
         setSetupApi(data.setupApi || "");
@@ -262,102 +260,20 @@ function AssistenteVirtual() {
     <div
       className={`dark:bg-neutral-950" flex flex-col bg-[#F5F4ED] dark:bg-neutral-900`}
     >
-      {/* Header */}
-      <header className="h-20 bg-white p-6 shadow-md dark:bg-neutral-900 md:h-24">
-        <div className="flex w-full items-center justify-between gap-4">
-          <div></div>
-          {/* Title */}
-          <h1 className="absolute left-1/2 w-40 -translate-x-1/2 transform text-center text-sm font-semibold text-[var(--client-color)] dark:text-[var(--client-color-dark)] md:w-auto md:text-xl">
-            {title}
-          </h1>
-          {/* Render only after config is loaded */}
-          {isConfigLoaded && (
-            <div className="flex flex-shrink-0 items-center gap-2">
-              <div className="hidden space-x-2 md:flex">
-                {/* Languages Button */}
-                {featuresStates.enableLanguages && (
-                  <div className="group relative">
-                    <button
-                      className={`flex h-10 w-10 items-center justify-center rounded-lg text-neutral-500 shadow-md focus:outline-none dark:bg-[#414141] dark:text-neutral-200 dark:hover:bg-[#2a2a2a] ${inputEnable ? "bg-neutral-300 hover:bg-[#acabab]" : "cursor-not-allowed bg-neutral-300 hover:bg-neutral-300 dark:hover:bg-[#414141]"} ${!inputEnable || showLanguageSelection ? "cursor-not-allowed bg-neutral-300 hover:bg-neutral-300 dark:hover:bg-[#414141]" : ""} `}
-                      onClick={() => {
-                        // Set a small delay to ensure dropdown shows correctly without flickering
-                        setTimeout(() => {
-                          setShowLanguageDropdown((prev) => !prev);
-                        }, 150);
-                      }}
-                      disabled={!inputEnable || showLanguageSelection} // Disable when input is not enabled
-                    >
-                      <FaLanguage className="text-2xl" />
-                    </button>
-                  </div>
-                )}
-                {/* Language Buttons Dropdown */}
-                {showLanguageDropdown && (
-                  <div
-                    className="absolute right-4 top-20 z-50 flex max-h-96 flex-col space-y-2 overflow-auto rounded-lg bg-white p-2 shadow-2xl dark:bg-neutral-700"
-                    ref={languageDropdownRef}
-                  >
-                    <div className="m-2 text-center dark:text-white">
-                      {buttonLabels.availableLanguagesTitle}
-                    </div>
-                    {availableLanguages.map(({ code, label, flag }) => (
-                      <button
-                        key={code}
-                        className={`flex w-full items-center rounded-lg px-2 py-1 hover:bg-neutral-200 dark:hover:bg-neutral-600 ${language === code ? "bg-neutral-300 dark:bg-neutral-500" : "bg-transparent"} rounded-full focus:outline-none`}
-                        onClick={() => handleLanguageChange(code)}
-                      >
-                        <img src={flag} alt={label} className="mr-2 h-6 w-6" />
-                        <span className="text-sm text-neutral-800 dark:text-white">
-                          {label}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {/* New Chat Button */}
-                {featuresStates.enableNewChat && (
-                  <div className="group relative">
-                    <button
-                      className={`flex h-10 w-10 items-center justify-center rounded-lg text-neutral-500 shadow-md focus:outline-none dark:bg-[#414141] dark:text-neutral-200 dark:hover:bg-[#2a2a2a] ${inputEnable ? "bg-neutral-300 hover:bg-[#acabab]" : "cursor-not-allowed hover:bg-neutral-300 dark:hover:bg-[#414141]"} ${!inputEnable || showLanguageSelection ? "cursor-not-allowed bg-neutral-300 hover:bg-neutral-300 dark:hover:bg-[#414141]" : "bg-neutral-300 hover:bg-[#acabab]"} `}
-                      onClick={createNewChat}
-                      disabled={!inputEnable || showLanguageSelection} // Disable when input is not enabled
-                    >
-                      <RiChatNewFill className="text-2xl" />
-                    </button>
-                  </div>
-                )}
-                {/* Mode Toggle Button */}
-                {featuresStates.enableDarkMode && (
-                  <div className="group relative">
-                    <button
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d0d0d0] text-white shadow-md hover:bg-[#acabab] dark:bg-[#414141] dark:hover:bg-[#2a2a2a]"
-                      onClick={toggleDarkMode}
-                    >
-                      {darkMode ? (
-                        <FaSun className="h-5 w-5 text-yellow-500" />
-                      ) : (
-                        <FaMoon className="h-5 w-5 text-neutral-500" />
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
-              {/* Sidebar Button */}
-              {featuresStates.enableNewChat ||
-              featuresStates.enableDarkMode ||
-              featuresStates.enableLanguages ? (
-                <button
-                  onClick={handleToggleSidebar}
-                  className={`flex h-10 w-10 items-center justify-center bg-[#d0d0d0] text-neutral-500 dark:bg-[#414141] dark:text-neutral-200 md:hidden ${showLanguageSelection ? "pointer-events-none cursor-not-allowed opacity-50" : ""} rounded-lg shadow-md focus:outline-none`}
-                  disabled={showLanguageSelection}
-                >
-                  <MdMenu className="text-2xl" />
-                </button>
-              ) : null}
-            </div>
-          )}
-        </div>
-      </header>
+      <AppHeader
+        title={title}
+        darkMode={darkMode}
+        inputEnabled={inputEnable}
+        featureStates={featuresStates}
+        showLanguageSelection={showLanguageSelection}
+        buttonLabels={buttonLabels}
+        isConfigLoaded={isConfigLoaded}
+        availableLanguages={availableLanguages}
+        language={language}
+        onToggleDarkMode={toggleDarkMode}
+        onLanguageChange={handleLanguageChange}
+        onToggleSidebar={handleToggleSidebar}
+      />
 
       {/* Language Selection and Chat Box */}
       {isConfigLoaded && showLanguageSelection ? (

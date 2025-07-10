@@ -7,4 +7,8 @@ export interface FeatureStates {
   enableEndedPopup: boolean;
   enableFeedback: boolean;
   displayAgents: boolean;
+  enableLanguages: boolean;
+  enableDarkMode: boolean;
+  enableNewChat: boolean;
+  pluginsTitleOption: boolean;
 }

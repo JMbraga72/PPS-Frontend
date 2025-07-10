@@ -6,6 +6,7 @@ import {
   AiFillLike,
   AiFillDislike,
 } from "react-icons/ai";
+import { MsgFeedbackRequest } from "../models/requests/MsgFeedbackRequest";
 
 interface FeedbackComponentProps {
   messageId: string;
@@ -22,11 +23,16 @@ const FeedbackComponent = ({
     messageId: string,
     feedback: Feedback | null,
   ) => {
+    const body: MsgFeedbackRequest = {
+      messageId,
+      feedback,
+    };
+
     try {
       await fetch(feedbackApi, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messageId, feedback }),
+        body: JSON.stringify(body),
       });
     } catch (error) {
       console.error("Error sending feedback:", error);
