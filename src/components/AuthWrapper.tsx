@@ -16,6 +16,7 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
   const { instance, accounts } = useMsal();
 
   const [authToken, setAuthToken] = useState("");
+  console.log(authToken)
 
   useEffect(() => {
     if (accounts.length > 0) {
