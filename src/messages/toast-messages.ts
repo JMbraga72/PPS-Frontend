@@ -2,7 +2,7 @@ const SAVE_SUCCESS_MESSAGE = "Document has been saved with success!";
 const DOCUMENT_ALREADY_BEEN_APPROVED_WARN_MESSAGE =
   "The selected documents have been approved already.";
 const ALL_DOCUMENTS_HAVE_BEEN_APPROVED_SUCCESS_MESSAGE =
-  "Selected documents have been approved with sucess!";
+  "Selected documents have been approved with success!";
 const DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE =
   "The document has been approved!";
 const NEW_TAG_HAS_BEEN_CREATED_SUCCESS_MESSAGE =
