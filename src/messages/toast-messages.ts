@@ -6,7 +6,7 @@ const ALL_DOCUMENTS_HAVE_BEEN_APPROVED_SUCCESS_MESSAGE =
 const DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE =
   "The document has been approved!";
 const NEW_TAG_HAS_BEEN_CREATED_SUCCESS_MESSAGE =
-  "The new tag has been created with sucess!";
+  "The new tag has been created with success!";
 
 export {
   SAVE_SUCCESS_MESSAGE,
