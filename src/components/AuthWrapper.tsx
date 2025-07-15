@@ -16,7 +16,7 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
   const { instance, accounts } = useMsal();
 
   const [authToken, setAuthToken] = useState("");
-  console.log(authToken)
+  console.log(authToken);
 
   useEffect(() => {
     if (accounts.length > 0) {
@@ -37,6 +37,8 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
     if (accounts.length === 0) {
       return;
     }
+
+    localStorage.setItem("Token", authToken);
 
     const ref = setTimeout(
       () => {
