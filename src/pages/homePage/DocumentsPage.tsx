@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import Button from "../../common/Button";
 import {
   DocumentsState,
@@ -20,6 +20,9 @@ import {
 } from "../../messages/toast-messages";
 import { IoMdRefreshCircle as RefreshButton } from "react-icons/io";
 import CircularProgress from "@mui/material/CircularProgress";
+import { fetchDocuments } from "../../redux/api/documents/fetchDocuments";
+import { RootState } from "../../redux/store/app.redux.store";
+import { useAppDispatch } from "../../hooks";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -33,7 +36,9 @@ const options: DocumentFilters[] = [
 ];
 
 const DocumentsPage = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
+
+  const { data } = useSelector((state: RootState) => state.documentsApi);
 
   const [showModal, setShowModal] = useState(false);
   const documents = useSelector((state: DocumentsState) => state.documents);
@@ -41,6 +46,11 @@ const DocumentsPage = () => {
   const [loading, setLoading] = useState(false);
 
   const [currentFilter, setCurrentFilter] = useState(options[0]);
+
+  useEffect(() => {
+    const url = "";
+    dispatch(fetchDocuments(url));
+  }, [dispatch]);
 
   const onApproveClick = () => {
     setShowModal(true);
