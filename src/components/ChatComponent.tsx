@@ -360,6 +360,10 @@ function ChatComponent({
     enableEndedPopup: false,
     enableFeedback: false,
     displayAgents: true,
+    enableLanguages: false,
+    enableDarkMode: true,
+    enableNewChat: true,
+    pluginsTitleOption: false,
   });
 
   // Update das features com os valores alterados no json
@@ -373,15 +377,7 @@ function ChatComponent({
 
         if (features) {
           setFeaturesStates({
-            enableFiles: features.enableFiles ?? true,
-            enableImages: features.enableImages ?? true,
-            enableExpiredNotification:
-              features.enableExpiredNotification ?? false,
-            enableExpiredPopup: features.enableExpiredPopup ?? true,
-            enableEndedNotification: features.enableEndedNotification ?? true,
-            enableEndedPopup: features.enableEndedPopup ?? false,
-            displayAgents: features.displayAgents ?? true,
-            enableFeedback: features.enableFeedback ?? false,
+            ...features,
           });
         }
 
