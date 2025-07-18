@@ -2,8 +2,6 @@ import { useState } from "react";
 import { IoMdClose as CloseIcon } from "react-icons/io";
 import Button from "../common/Button";
 import { DocumentTag } from "../models/DocumentTag";
-import { v4 as uuidv4 } from "uuid";
-import { format } from "date-fns";
 import { useDispatch } from "react-redux";
 import { addNewTag } from "../redux/slices/tagsSlice";
 
@@ -37,19 +35,9 @@ const AddNewTagModal = ({ saveNewTag, onClose }: AddNewTagModalProps) => {
   };
 
   const onAddClick = () => {
-    const date = new Date();
-
     const newTag: DocumentTag = {
-      id: uuidv4(),
-      tenantId: "",
       name,
       description,
-      timestamp: format(date, "yyyy-MM-dd HH:mm:ss"),
-      rid: "",
-      self: "",
-      eTag: "",
-      attachments: "",
-      ts: 0,
     };
 
     // Create new Tag

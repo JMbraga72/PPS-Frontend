@@ -2,15 +2,14 @@ import { Dispatch, SetStateAction, useState } from "react";
 import { IoMdAdd as AddIcon } from "react-icons/io";
 import DocumentData from "../../../models/DocumentData";
 import AddNewTagModal from "../../../components/AddNewTagModal";
-import TagsInput from "./TagsInput";
-import { DocumentTag } from "../../../models/DocumentTag";
 import { toast } from "react-toastify";
 import { NEW_TAG_HAS_BEEN_CREATED_SUCCESS_MESSAGE } from "../../../messages/toast-messages";
+import { DocumentTag } from "../../../models/DocumentTag";
 
 interface DocumentEditTableProps {
   document: DocumentData;
-  selectedTags: DocumentTag[];
-  setSelectedTags: Dispatch<SetStateAction<DocumentTag[]>>;
+  selectedTags: string[];
+  setSelectedTags: Dispatch<SetStateAction<string[]>>;
 }
 
 const DocumentEditTable = ({
@@ -29,7 +28,7 @@ const DocumentEditTable = ({
   };
 
   const addNewSelectedTag = (newTag: DocumentTag) => {
-    setSelectedTags((prev) => [...prev, newTag]);
+    setSelectedTags((prev) => [...prev, newTag.name]);
 
     toast.success(NEW_TAG_HAS_BEEN_CREATED_SUCCESS_MESSAGE);
   };
@@ -58,7 +57,7 @@ const DocumentEditTable = ({
                 <td className="w-[20%] bg-black px-4 py-2 text-white">
                   Transcript
                 </td>
-                <td className="px-4">{document.transcription}</td>
+                <td className="px-4">{"-"}</td>
               </tr>
               <tr className="border-b border-t border-[#DCDCDC]">
                 <td className="w-[20%] bg-black px-4 py-2 text-white">Topic</td>
@@ -68,15 +67,15 @@ const DocumentEditTable = ({
                 <td className="w-[20%] bg-black px-4 py-2 text-white">
                   Summary
                 </td>
-                <td className="px-4">{document.summary}</td>
+                <td className="px-4">{document.summarization}</td>
               </tr>
               <tr className="border-b border-t border-[#DCDCDC]">
                 <td className="w-[20%] bg-black px-4 py-2 text-white">Tags</td>
                 <td className="flex items-center justify-between px-4 py-1">
-                  <TagsInput
+                  {/* <TagsInput
                     selectedTags={selectedTags}
                     setSelectedTags={setSelectedTags}
-                  />
+                  /> */}
 
                   <button
                     className="group rounded-full bg-[#298F6D] p-2 transition-all"

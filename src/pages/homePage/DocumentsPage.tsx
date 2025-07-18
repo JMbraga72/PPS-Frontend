@@ -37,11 +37,10 @@ const options: DocumentFilters[] = [
 
 const DocumentsPage = () => {
   const dispatch = useAppDispatch();
-
+  const documents = useSelector((state: DocumentsState) => state.documents);
   const { data } = useSelector((state: RootState) => state.documentsApi);
 
   const [showModal, setShowModal] = useState(false);
-  const documents = useSelector((state: DocumentsState) => state.documents);
 
   const [loading, setLoading] = useState(false);
 

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import Logo2gthr from "../../common/Logo2gthr";
 import DocumentEditTable from "./components/DocumentEditTable";
 import CancelButton from "../../components/buttons/CancelButton";
 import ApproveButton from "../../components/buttons/ApproveButton";
@@ -96,13 +95,11 @@ const DocumentsDetailsPage = () => {
 
     // Update document version to +1
     // Call save document
-    const currentVersion: string = documentToEdit.version;
-
-    const versionNumber: number = +currentVersion.split("v")[1];
+    const versionNumber: number = +documentToEdit.version;
 
     const updatedDocument: DocumentData = {
       ...documentToEdit,
-      version: `v${versionNumber + 1}`,
+      version: versionNumber,
       tags: selectedTags,
       isApproved: NOT_APPROVED_DOCUMENT,
     };

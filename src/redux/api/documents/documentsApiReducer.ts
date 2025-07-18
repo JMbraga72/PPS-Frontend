@@ -1,14 +1,15 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit";
 import { fetchDocuments } from "./fetchDocuments";
+import { FetchDocumentsResponse } from "../../models/FetchDocumentsResponse";
 
 interface DocumentsSliceState {
-  data: any[];
+  data: FetchDocumentsResponse | null;
   loading: boolean;
   error: any | null;
 }
 
 const initialState: DocumentsSliceState = {
-  data: [],
+  data: null,
   loading: false,
   error: null,
 };
