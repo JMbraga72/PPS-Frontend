@@ -23,6 +23,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { fetchDocuments } from "../../redux/api/documents/fetchDocuments";
 import { RootState } from "../../redux/store/app.redux.store";
 import { useAppDispatch } from "../../hooks";
+import { useMsal } from "@azure/msal-react";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -37,8 +38,12 @@ const options: DocumentFilters[] = [
 
 const DocumentsPage = () => {
   const dispatch = useAppDispatch();
-  const documents = useSelector((state: DocumentsState) => state.documents);
-  const { data } = useSelector((state: RootState) => state.documentsApi);
+  const { accounts } = useMsal();
+
+  const { documents, clientConfig } = useSelector((state: RootState) => ({
+    documents: state.documents,
+    clientConfig: state.clientConfig,
+  }));
 
   const [showModal, setShowModal] = useState(false);
 
@@ -47,9 +52,17 @@ const DocumentsPage = () => {
   const [currentFilter, setCurrentFilter] = useState(options[0]);
 
   useEffect(() => {
-    const url = "";
-    dispatch(fetchDocuments(url));
-  }, [dispatch]);
+    if (!clientConfig || accounts.length === 0) {
+      return;
+    }
+
+    const url = clientConfig.data?.messageApi ?? "";
+    const idToken = accounts[0].idToken ?? "";
+
+    if (url && idToken) {
+      dispatch(fetchDocuments({ url, token: idToken }));
+    }
+  }, [dispatch, clientConfig]);
 
   const onApproveClick = () => {
     setShowModal(true);
