@@ -24,6 +24,7 @@ import { fetchDocuments } from "../../redux/api/documents/fetchDocuments";
 import { RootState } from "../../redux/store/app.redux.store";
 import { useAppDispatch } from "../../hooks";
 import { useMsal } from "@azure/msal-react";
+import { getFormattedTimestamp } from "./helpers/document-page-helper-functions";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -59,8 +60,14 @@ const DocumentsPage = () => {
     const url = clientConfig.data?.messageApi ?? "";
     const idToken = accounts[0].idToken ?? "";
 
+    const formData = new FormData();
+
+    formData.append("user_input", "");
+    formData.append("body", "");
+    formData.append("timestamp", getFormattedTimestamp());
+
     if (url && idToken) {
-      dispatch(fetchDocuments({ url, token: idToken }));
+      dispatch(fetchDocuments({ url, token: idToken, formData }));
     }
   }, [dispatch, clientConfig]);
 
