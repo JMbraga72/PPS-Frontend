@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
+import { useDebounce } from 'use-debounce';
 import { PluginMeta, PluginKeys } from "../models/requests/PluginApi";
-import { FaFileAlt } from "react-icons/fa";
+import * as sdk from "microsoft-cognitiveservices-speech-sdk";
+import { FaFileAlt, FaPause, FaPlay } from "react-icons/fa";
 import {
   FiImage,
   FiFile,
@@ -16,13 +18,14 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
 import { useLanguageContext } from "./LanguageContext";
+import AudioProcessing from './AudioProcessing';
 import "./styles.css";
 import { SessionType } from "../models/SessionType";
 import { FeatureStates } from "../models/FeatureStates";
 import FeedbackComponent from "./FeedbackComponent";
 
 interface Message {
-  id?: string; // ID da Mensagem
+  id: string; // ID da Mensagem
   text: string;
   files: File[];
   images: string[];
@@ -40,6 +43,7 @@ interface ChatComponentProps {
   setActivedPlugin: React.Dispatch<React.SetStateAction<PluginMeta | null>>;
   setPluginKeys: React.Dispatch<React.SetStateAction<PluginKeys | null>>;
   selectedLanguage: string;
+  darkMode: boolean;
 }
 
 function ChatComponent({
@@ -47,20 +51,19 @@ function ChatComponent({
   setInputEnable,
   activedPlugin,
   pluginKeys,
-  setActivedPlugin,
   selectedLanguage,
+  darkMode
 }: ChatComponentProps) {
   const [feedbackApi, setFeedbackApi] = useState<string>("");
   const [inputText, setInputText] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isUserAtBottom, setIsUserAtBottom] = useState<boolean>(true);
-  const [socket, setSocket] = useState<WebSocket | null>(null);
   const [showWebSockets, setShowWebSockets] = useState<boolean>(true);
   const [connected, setConnected] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   // const [pluginRequestData, setPluginRequest] = useState<PluginRequest | null>(null);
   // const [activedPlugin, setActivedPlugin] = useState<PluginMeta | null>(null);
-
+  const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   const [token, setToken] = useState<string>("");
   // const [setupApi, setSetupApi] = useState<string>('');
   const [isSessionExpired, setIsSessionExpired] = useState<boolean>(false);
@@ -68,13 +71,17 @@ function ChatComponent({
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [uploadedImages, setUploadedImages] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [sessionId, setSessionId] = useState("");
   const [isConfigLoaded, setIsConfigLoaded] = useState<boolean>(false); // Track config load state
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const currentPlayingMessageIdRef = useRef<string | null>(null);
+  const lastPlayedMessageRef = useRef<string | null>(null);
+  const isPlayingRef = useRef<boolean>(false);
 
-  const [sessionId, setSessionId] = useState("");
 
   // Formatação TimeStamp
   function getFormattedTimestamp() {
@@ -120,6 +127,7 @@ function ChatComponent({
         setMessages((prevMessages) => [
           ...prevMessages,
           {
+            id: messageId,
             text: apiResponse,
             language: selectedLanguage,
             files: [],
@@ -142,6 +150,7 @@ function ChatComponent({
 
         // No need to resolve a promise here as we're no longer using a promise for typing effect.
       };
+      const messageId = new Date().getTime().toString();
 
       setInputEnable(false); // Disable input while the message is being processed.
       displayMessage(); // Call to display the message without typing effect.
@@ -225,6 +234,7 @@ function ChatComponent({
     setMessages((prevMessages) => [
       ...prevMessages,
       {
+        id: "",
         text: inputText,
         files: uploadedFiles,
         images: imagePreviews,
@@ -264,6 +274,144 @@ function ChatComponent({
   //         console.error('Failed to fetch plugins:', error);
   //     }
   // };
+
+
+
+    // Function to get the correct Azure voice for the selected language
+  const getAzureVoice = (language: string) => {
+      console.log( "🗣️ getAzureVoice", language)
+      return voices[language] || "en-US-JennyNeural"; // Default to English if not found
+  };
+
+  // Synthesizes text to audio using Azure Speech Services. Returns a Promise that resolves with a blob URL of the audio.
+  const synthesizeTextToAudio = (text: string): Promise<string> => {
+      return new Promise((resolve, reject) => {
+          try {
+              console.log("Beggining sythesization")
+              // Create speech configuration with your subscription key and region.
+              const speechConfig = sdk.SpeechConfig.fromEndpoint(new URL(speechEndpoint), speechKey);
+              speechConfig.speechSynthesisVoiceName = getAzureVoice(selectedLanguage);
+              // Instead of playing directly, we use a push stream to capture audio data.
+              const pushStream = sdk.AudioOutputStream.createPullStream();
+              const audioConfig = sdk.AudioConfig.fromStreamOutput(pushStream);
+              const synthesizer = new sdk.SpeechSynthesizer(speechConfig, audioConfig);
+              synthesizer.speakTextAsync(
+                  text,
+                  (result) => {
+                      if (result.reason === sdk.ResultReason.SynthesizingAudioCompleted) {
+                          // result.audioData is a Uint8Array containing the WAV audio.
+                          const audioData = result.audioData;
+                          // Create a Blob from the audio data.
+                          const blob = new Blob([audioData], { type: "audio/wav" });
+                          const audioUrl = URL.createObjectURL(blob);
+                          synthesizer.close();
+                          resolve(audioUrl);
+                      } else {
+                          synthesizer.close();
+                          reject(new Error(result.errorDetails || "Synthesis error"));
+                      }
+                  },
+                  (error) => {
+                      synthesizer.close();
+                      reject(error);
+                  }
+              );
+          } catch (error) {
+              reject(error);
+          }
+      });
+  };
+  // Play Chatbot Response
+  // Using Azure Speech Services that enables text-to-speech
+  // Implementations: Play changes the button to pause. Clicking pause stops playback. Clicking a new message stops any current audio. When audio ends, button resets.
+  const playChatbotResponse = async (chatbotResponse: string, messageId: string) => {
+    console.log("💡 Entered playChatbotResponse with values:");
+    console.log("chatbotResponse:", chatbotResponse);
+    console.log("speechKey:", speechKey);
+    console.log("speechEndpoint:", speechEndpoint);
+    if (!chatbotResponse || !speechKey || !speechEndpoint) {
+        console.warn("🚫 Missing chatbotResponse, speechKey, or speechEndpoint");
+        return;
+    }
+    console.log("✅ Passed initial checks");
+    // If this message is already playing, then pause/stop it.
+    if (currentPlayingMessageIdRef.current === messageId) {
+        if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current.currentTime = 0; // reset playback
+            console.log("🛑 Stoping audio.")
+        }
+        currentPlayingMessageIdRef.current = null;
+        setPlayingMessageId(null);
+        return;
+    }
+    // If another message is playing, stop it immediately.
+    if (currentPlayingMessageIdRef.current && audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+        currentPlayingMessageIdRef.current = null;
+        setPlayingMessageId(null);
+        console.log("🛑 Stoping message to change audios.")
+        console.log("🔄 Switching")
+    }
+    // Mark this message as currently playing.
+    currentPlayingMessageIdRef.current = messageId;
+    setPlayingMessageId(messageId);
+    console.log("🔊 Audio playing.")
+    try {
+        // Get the audio URL from Azure Speech Services.
+        const audioUrl = await synthesizeTextToAudio(chatbotResponse);
+        const audio = new Audio(audioUrl);
+        audioRef.current = audio;
+        // When audio ends, reset the playing state.
+        audio.onended = () => {
+            currentPlayingMessageIdRef.current = null;
+            setPlayingMessageId(null);
+            console.log("✅ Audio ended.")
+        };
+        // Start playback.
+        await audio.play().catch((err) => {
+            console.log("❌ Audio play error:", err);
+            currentPlayingMessageIdRef.current = null;
+            setPlayingMessageId(null);
+        });
+    } catch (error) {
+        console.log("❌ Error synthesizing audio;", error) 
+        currentPlayingMessageIdRef.current = null;
+        setPlayingMessageId(null);
+    }
+};
+
+  const [debouncedMessages] = useDebounce(messages, 500);
+    useEffect(() => {
+        if (debouncedMessages.length === 0) return;
+        console.log("Beggining debounce useEffect")
+        const lastMessage = debouncedMessages[debouncedMessages.length - 1];
+        console.log("🔍 lastMessage:", lastMessage);
+        console.log("lastMessage.sender === 'bot':", lastMessage.sender === "bot");
+        console.log("lastMessage.text.trim() !== '':", lastMessage.text.trim() !== "");
+        console.log("lastMessage.id !== undefined:", lastMessage.id !== undefined);
+        console.log("lastPlayedMessageRef.current !== lastMessage.id:", lastPlayedMessageRef.current !== lastMessage.id);
+        console.log("!isPlayingRef.current:", !isPlayingRef.current);
+        // // Ensure the bot message is new & no duplicate playback
+        // if (
+        //     lastMessage.sender === "bot" &&
+        //     lastMessage.text.trim() !== "" &&
+        //     lastMessage.id !== undefined &&
+        //     lastPlayedMessageRef.current !== lastMessage.id &&
+        //     !isPlayingRef.current
+        // ) {
+        //     lastPlayedMessageRef.current = lastMessage.id;
+        //     isPlayingRef.current = true;
+        //     playChatbotResponse(lastMessage.text, lastMessage.id).finally(() => {
+        //         isPlayingRef.current = false;
+        //     });
+        // }
+        console.log("Finished debounce useEffect")
+    }, [debouncedMessages]);
+
+
+
 
   //Seleção de ficheiros
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -321,7 +469,7 @@ function ChatComponent({
   const triggerImageInput = () => imageInputRef.current?.click();
 
   // Get language data and selected language from context
-  const { languageData } = useLanguageContext();
+  const { speechKey, speechEndpoint, voices, languageData } = useLanguageContext();
   // localStorage.setItem('language', 'en');
 
   // Extract text values from JSON
@@ -358,8 +506,13 @@ function ChatComponent({
     enableExpiredPopup: true,
     enableEndedNotification: true,
     enableEndedPopup: false,
-    enableFeedback: false,
     displayAgents: true,
+    enableFeedback: true,
+    enableAudio: true,
+    enableLanguages: true,
+    enableDarkMode: true,
+    enableNewChat: true,
+    pluginsTitleOption: true
   });
 
   // Update das features com os valores alterados no json
@@ -369,21 +522,23 @@ function ChatComponent({
         const response = await fetch("/client.config.json");
         const data = await response.json();
 
-        const features = data.enableFeatures;
-
-        if (features) {
-          setFeaturesStates({
-            enableFiles: features.enableFiles ?? true,
-            enableImages: features.enableImages ?? true,
-            enableExpiredNotification:
-              features.enableExpiredNotification ?? false,
-            enableExpiredPopup: features.enableExpiredPopup ?? true,
-            enableEndedNotification: features.enableEndedNotification ?? true,
-            enableEndedPopup: features.enableEndedPopup ?? false,
-            displayAgents: features.displayAgents ?? true,
-            enableFeedback: features.enableFeedback ?? false,
-          });
-        }
+        if (data.enableFeatures) {
+					setFeaturesStates({
+            enableFiles:  data.enableFeatures.enableFiles ?? true,
+            enableImages: data.enableFeatures.enableImages ?? true,
+            enableExpiredNotification: data.enableFeatures.enableExpiredNotification ?? false,
+            enableExpiredPopup: data.enableFeatures.enableExpiredPopup ?? true,
+            enableEndedNotification: data.enableFeatures.enableEndedNotification ?? true,
+            enableEndedPopup: data.enableFeatures.enableEndedPopup ?? false,
+            displayAgents: data.enableFeatures.displayAgents ?? true,
+            enableFeedback: data.enableFeatures.enableFeedback ?? true,
+            enableLanguages: data.enableFeatures.enableLanguages ?? true,
+            enableDarkMode: data.enableFeatures.enableDarkMode ?? false,
+            enableNewChat: data.enableFeatures.enableNewChat ?? true,
+            pluginsTitleOption: data.enableFeatures.pluginsTitleOption ?? true,
+            enableAudio: data.enableFeatures.enableAudio ?? true
+					});
+				}
 
         if (data.feedbackApi) {
           setFeedbackApi(data.feedbackApi);
@@ -694,13 +849,33 @@ function ChatComponent({
                     )}
                   </div>
                 )}
-
-                {/* Feedback buttons */}
-                {featuresStates.enableFeedback && (
-                  <FeedbackComponent
-                    messageId={message.id ?? ""}
-                    feedbackApi={feedbackApi}
-                  />
+                {/* Buttons for each message: Like, Dislike and Audio*/}
+                {message.text && !(index === messages.length - 1 && !inputEnable) && (
+                  <div key={message.id} className={`flex ${message.sender === 'user' ? 'hidden' : 'justify-start'}`}>
+                    {/* Feedback buttons */}
+                    {featuresStates.enableFeedback && (
+                      <FeedbackComponent
+                        messageId={message.id ?? ""}
+                        feedbackApi={feedbackApi}
+                      />
+                    )}
+                    {/* Play audio button */}
+                    {featuresStates.enableAudio && (
+                        <div>
+                            <button
+                                onClick={() => {console.log("🎵 Play/Pause - message.id onClick:", message.id); playChatbotResponse(message.text, message.id!);}}
+                                className="flex items-center justify-center rounded-full w-5 h-5 mb-2 
+                                    bg-black dark:bg-white text-neutral-200 dark:text-neutral-900 hover:bg-neutral-700 dark:hover:bg-neutral-300"
+                            >
+                                {playingMessageId === message.id ? (
+                                    <FaPause className="w-[10px] h-[10px] ml-[1px]" />
+                                ) : (
+                                    <FaPlay className="w-[10px] h-[10px] ml-[1px]" />
+                                )}
+                            </button>
+                        </div>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -868,7 +1043,14 @@ function ChatComponent({
                         </button>
                       )}
                     </div>
-                    <div>
+                    <div className='flex felx-row gap-2 mb-1 mr-0'>
+                      {/* Audio Processing Component */}
+                      <AudioProcessing
+                          inputText={inputText} setInputText={setInputText}
+                          setPlayingMessageId={setPlayingMessageId}
+                          darkMode={darkMode}
+                          selectedLanguage={selectedLanguage}
+                      />
                       {/* Send button */}
                       <button
                         className="h-8 w-8 rounded-full bg-black text-white hover:bg-neutral-700 dark:bg-white dark:text-black dark:hover:bg-neutral-300"

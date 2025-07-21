@@ -41,43 +41,43 @@ const FeedbackComponent = ({
 
   const handleFeedback = (messageId: string, type: Feedback) => {
     setMessageFeedback((prev: MessageFeedback) => {
-      const current = prev[messageId];
+      // Do not allow changes once feedback is set
+      if (prev[messageId]) return prev;
 
-      let updatedType: Feedback | null = null;
-
-      if (current === type) {
-        updatedType = null; // Deselect if already selected
-      } else {
-        updatedType = type; // Set the new type
-      }
-      // Send to backend
-      sendFeedbackToBackend(messageId, updatedType);
-      return { ...prev, [messageId]: updatedType };
+      // Send feedback
+      sendFeedbackToBackend(messageId, type);
+      return { ...prev, [messageId]: type };
     });
   };
 
+  const feedback = messageFeedback[messageId];
+
   return (
     <div className="flex">
-      <button
-        onClick={() => handleFeedback(messageId, Feedback.Like)}
-        className="mr-1 flex h-5 w-5 items-center justify-center text-black hover:text-neutral-700 dark:text-white dark:hover:text-neutral-300"
-      >
-        {messageFeedback[messageId] === Feedback.Like ? (
-          <AiFillLike className="h-5 w-5" />
-        ) : (
-          <AiOutlineLike className="h-5 w-5" />
-        )}
-      </button>
-      <button
-        onClick={() => handleFeedback(messageId, Feedback.Dislike)}
-        className="mr-2 flex h-5 w-5 items-center justify-center text-black hover:text-neutral-700 dark:text-white dark:hover:text-neutral-300"
-      >
-        {messageFeedback[messageId] === Feedback.Dislike ? (
-          <AiFillDislike className="h-5 w-5" />
-        ) : (
-          <AiOutlineDislike className="h-5 w-5" />
-        )}
-      </button>
+      {feedback === Feedback.Like && (
+        <AiFillLike className="mr-2 h-5 w-5 text-black dark:text-white" />
+      )}
+
+      {feedback === Feedback.Dislike && (
+        <AiFillDislike className="mr-2 h-5 w-5 text-black dark:text-white" />
+      )}
+
+      {!feedback && (
+        <>
+          <button
+            onClick={() => handleFeedback(messageId, Feedback.Like)}
+            className="mr-1 flex h-5 w-5 items-center justify-center text-black hover:text-neutral-700 dark:text-white dark:hover:text-neutral-300"
+          >
+            <AiOutlineLike className="h-5 w-5" />
+          </button>
+          <button
+            onClick={() => handleFeedback(messageId, Feedback.Dislike)}
+            className="mr-2 flex h-5 w-5 items-center justify-center text-black hover:text-neutral-700 dark:text-white dark:hover:text-neutral-300"
+          >
+            <AiOutlineDislike className="h-5 w-5" />
+          </button>
+        </>
+      )}
     </div>
   );
 };

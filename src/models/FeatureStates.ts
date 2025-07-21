@@ -11,4 +11,5 @@ export interface FeatureStates {
   enableDarkMode: boolean;
   enableNewChat: boolean;
   pluginsTitleOption: boolean;
+  enableAudio: boolean;
 }

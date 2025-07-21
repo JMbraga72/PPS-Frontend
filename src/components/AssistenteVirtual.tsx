@@ -58,6 +58,7 @@ function AssistenteVirtual() {
     enableEndedPopup: true,
     enableFeedback: true,
     displayAgents: true,
+    enableAudio: true
   });
 
   const sidebarRef = useRef<HTMLDivElement>(null);
@@ -73,7 +74,6 @@ function AssistenteVirtual() {
   const toggleDarkMode = () => {
     setDarkMode((prevMode) => !prevMode);
   };
-
   // Display da sidebar
   const handleToggleSidebar = () => setShowSidebar(!showSidebar);
 
@@ -205,15 +205,10 @@ function AssistenteVirtual() {
           setTabText(data.tabText || "Logo");
           setPluginsTitle(data.pluginsTitle || "Plugins");
           setButtonLabels({
-            newChatButton:
-              data.newChatButton[language] || data.newChatButton["en"],
-            darkModeButton:
-              data.darkModeButton[language] || data.darkModeButton["en"],
-            lightModeButton:
-              data.lightModeButton[language] || data.lightModeButton["en"],
-            availableLanguagesTitle:
-              data.availableLanguagesTitle[language] ||
-              data.availableLanguagesTitle["en"],
+            newChatButton: data.newChatButton[language] || data.newChatButton["en"],
+            darkModeButton: data.darkModeButton[language] || data.darkModeButton["en"],
+            lightModeButton: data.lightModeButton[language] || data.lightModeButton["en"],
+            availableLanguagesTitle: data.availableLanguagesTitle[language] || data.availableLanguagesTitle["en"],
           });
         }
         console.log("Selected", language);
@@ -372,6 +367,7 @@ function AssistenteVirtual() {
                 inputEnable={inputEnable}
                 setInputEnable={setInputEnable}
                 selectedLanguage={language || "en"}
+                darkMode={darkMode}
               />
             </div>
           </div>
