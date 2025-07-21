@@ -522,23 +522,13 @@ function ChatComponent({
         const response = await fetch("/client.config.json");
         const data = await response.json();
 
-        if (data.enableFeatures) {
-					setFeaturesStates({
-            enableFiles:  data.enableFeatures.enableFiles ?? true,
-            enableImages: data.enableFeatures.enableImages ?? true,
-            enableExpiredNotification: data.enableFeatures.enableExpiredNotification ?? false,
-            enableExpiredPopup: data.enableFeatures.enableExpiredPopup ?? true,
-            enableEndedNotification: data.enableFeatures.enableEndedNotification ?? true,
-            enableEndedPopup: data.enableFeatures.enableEndedPopup ?? false,
-            displayAgents: data.enableFeatures.displayAgents ?? true,
-            enableFeedback: data.enableFeatures.enableFeedback ?? true,
-            enableLanguages: data.enableFeatures.enableLanguages ?? true,
-            enableDarkMode: data.enableFeatures.enableDarkMode ?? false,
-            enableNewChat: data.enableFeatures.enableNewChat ?? true,
-            pluginsTitleOption: data.enableFeatures.pluginsTitleOption ?? true,
-            enableAudio: data.enableFeatures.enableAudio ?? true
-					});
-				}
+        const features = data.enableFeatures;
+
+        if (features) {
+          setFeaturesStates({
+            ...features,
+          });
+        }
 
         if (data.feedbackApi) {
           setFeedbackApi(data.feedbackApi);
