@@ -62,9 +62,14 @@ const DocumentsPage = () => {
 
     const formData = new FormData();
 
-    formData.append("user_input", "");
-    formData.append("body", "");
+    formData.append("session_id", "XXXX");
+    formData.append("token", "XXXX");
     formData.append("timestamp", getFormattedTimestamp());
+    formData.append("TagsReferenceDataFrontend", JSON.stringify([]));
+    formData.append(
+      "KnowledgeAssistantInformationFrontend",
+      JSON.stringify([]),
+    );
 
     if (url && idToken) {
       dispatch(fetchDocuments({ url, token: idToken, formData }));
