@@ -1,5 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
+import { SetupApiResponse } from "../models/SetupApiResponse";
 
 export interface SetupApiRequest {
   url: string;
@@ -26,7 +27,9 @@ export const requestSetupApi = createAsyncThunk(
         },
       });
 
-      return response;
+      const pluginData: SetupApiResponse = response.data;
+
+      return pluginData;
     } catch (error: any) {
       return thunkApi.rejectWithValue(error.response.data);
     }

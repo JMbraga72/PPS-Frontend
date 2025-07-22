@@ -1,7 +1,14 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { requestSetupApi } from "../api/requestSetupApi";
+import { SetupApiResponse } from "../models/SetupApiResponse";
 
-const initialState: any = {
+export interface SetupApiState {
+  data: SetupApiResponse | null;
+  loading: boolean;
+  error: any;
+}
+
+const initialState: SetupApiState = {
   data: null,
   loading: false,
   error: null,

@@ -39,10 +39,13 @@ const DocumentsPage = () => {
   const dispatch = useAppDispatch();
   const { accounts } = useMsal();
 
-  const { documents, clientConfig } = useSelector((state: RootState) => ({
-    documents: state.documents,
-    clientConfig: state.clientConfig,
-  }));
+  const { documents, clientConfig, setupApi } = useSelector(
+    (state: RootState) => ({
+      documents: state.documents,
+      clientConfig: state.clientConfig,
+      setupApi: state.setupApi,
+    }),
+  );
 
   const [showModal, setShowModal] = useState(false);
 
@@ -51,7 +54,14 @@ const DocumentsPage = () => {
   const [currentFilter, setCurrentFilter] = useState(options[0]);
 
   useEffect(() => {
-    if (!clientConfig) {
+    debugger;
+    const pluginList = setupApi?.data?.PluginList;
+
+    if (
+      !clientConfig.data?.messageApi ||
+      !pluginList ||
+      pluginList.length === 0
+    ) {
       return;
     }
 
@@ -68,14 +78,19 @@ const DocumentsPage = () => {
       "KnowledgeAssistantInformationFrontend",
       JSON.stringify([]),
     );
+    formData.append("orch_config_id", pluginList[0].PluginKeys.orch_config_id);
+    formData.append(
+      "orch_config_key",
+      pluginList[0].PluginKeys.orch_config_key,
+    );
 
-    if (url && idToken) {
-      dispatch(fetchDocuments({ url, token: idToken, formData }));
+    if (url) {
+      dispatch(fetchDocuments({ url, token: idToken ?? "", formData }));
     }
-  }, [dispatch, clientConfig]);
+  }, [dispatch, clientConfig, setupApi]);
 
   useEffect(() => {
-    if (!clientConfig) {
+    if (!clientConfig?.data?.setupApi) {
       return;
     }
 
