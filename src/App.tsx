@@ -6,7 +6,7 @@ import PageLayout from "./common/PageLayout";
 import Header from "./components/header/Header";
 import { ToastContainer } from "react-toastify";
 import { useEffect } from "react";
-import { fetchClientConfig } from "./redux/api/clientConfig/fetchClientConfig";
+import { fetchClientConfig } from "./redux/api/fetchClientConfig";
 import { useAppDispatch } from "./hooks";
 
 function App() {

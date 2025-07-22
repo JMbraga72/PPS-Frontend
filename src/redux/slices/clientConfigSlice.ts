@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { ClientConfigPayload } from "../models/ClientConfigPayload";
-import { fetchClientConfig } from "../api/clientConfig/fetchClientConfig";
+import { fetchClientConfig } from "../api/fetchClientConfig";
 
 export interface ClientConfigState {
   data: any;

@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchDocuments } from "./fetchDocuments";
-import { FetchDocumentsResponse } from "../../models/FetchDocumentsResponse";
+import { fetchDocuments } from "../api/fetchDocuments";
+import { FetchDocumentsResponse } from "../models/FetchDocumentsResponse";
 
 interface DocumentsSliceState {
   data: FetchDocumentsResponse | null;

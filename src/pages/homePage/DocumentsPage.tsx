@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import Button from "../../common/Button";
-import {
-  DocumentsState,
-  updateAllDocuments,
-} from "../../redux/slices/documentsSlice";
+import { updateAllDocuments } from "../../redux/slices/documentsSlice";
 import { DocumentFilters } from "../../models/DocumentFilters";
 import TableFilters from "./components/TableFilters";
 import DocumentTable from "./components/DocumentTable";
@@ -20,11 +17,12 @@ import {
 } from "../../messages/toast-messages";
 import { IoMdRefreshCircle as RefreshButton } from "react-icons/io";
 import CircularProgress from "@mui/material/CircularProgress";
-import { fetchDocuments } from "../../redux/api/documents/fetchDocuments";
+import { fetchDocuments } from "../../redux/api/fetchDocuments";
 import { RootState } from "../../redux/store/app.redux.store";
 import { useAppDispatch } from "../../hooks";
 import { useMsal } from "@azure/msal-react";
 import { getFormattedTimestamp } from "./helpers/document-page-helper-functions";
+import { requestSetupApi } from "../../redux/api/requestSetupApi";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -53,12 +51,12 @@ const DocumentsPage = () => {
   const [currentFilter, setCurrentFilter] = useState(options[0]);
 
   useEffect(() => {
-    if (!clientConfig || accounts.length === 0) {
+    if (!clientConfig) {
       return;
     }
 
     const url = clientConfig.data?.messageApi ?? "";
-    const idToken = accounts[0].idToken ?? "";
+    const idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
 
     const formData = new FormData();
 
@@ -73,6 +71,24 @@ const DocumentsPage = () => {
 
     if (url && idToken) {
       dispatch(fetchDocuments({ url, token: idToken, formData }));
+    }
+  }, [dispatch, clientConfig]);
+
+  useEffect(() => {
+    if (!clientConfig) {
+      return;
+    }
+
+    const setupApiUrl = clientConfig.data.setupApi ?? "";
+
+    if (setupApiUrl) {
+      dispatch(
+        requestSetupApi({
+          url: setupApiUrl,
+          setupApiConfigId: "3",
+          setupApiConfigKey: "setup-api-knowledge-assistant-2",
+        }),
+      );
     }
   }, [dispatch, clientConfig]);
 
