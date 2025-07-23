@@ -54,7 +54,6 @@ const DocumentsPage = () => {
   const [currentFilter, setCurrentFilter] = useState(options[0]);
 
   useEffect(() => {
-    debugger;
     const pluginList = setupApi?.data?.PluginList;
 
     if (
@@ -68,24 +67,18 @@ const DocumentsPage = () => {
     const url = clientConfig.data?.messageApi ?? "";
     const idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
 
-    const formData = new FormData();
-
-    formData.append("session_id", "XXXX");
-    formData.append("token", "XXXX");
-    formData.append("timestamp", getFormattedTimestamp());
-    formData.append("TagsReferenceDataFrontend", JSON.stringify([]));
-    formData.append(
-      "KnowledgeAssistantInformationFrontend",
-      JSON.stringify([]),
-    );
-    formData.append("orch_config_id", pluginList[0].PluginKeys.orch_config_id);
-    formData.append(
-      "orch_config_key",
-      pluginList[0].PluginKeys.orch_config_key,
-    );
+    const body = {
+      session_id: "xxxx",
+      token: "xxxx",
+      timestamp: getFormattedTimestamp(),
+      TagsReferenceDataFrontend: JSON.stringify([]),
+      KnowledgeAssistantInformationFrontend: JSON.stringify([]),
+      orch_config_id: pluginList[0].PluginKeys.orch_config_id,
+      orch_config_key: pluginList[0].PluginKeys.orch_config_key,
+    };
 
     if (url) {
-      dispatch(fetchDocuments({ url, token: idToken ?? "", formData }));
+      dispatch(fetchDocuments({ url, token: idToken ?? "", body }));
     }
   }, [dispatch, clientConfig, setupApi]);
 

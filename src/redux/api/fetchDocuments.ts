@@ -1,20 +1,20 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
-import { FetchDocumentsResponse } from "../../models/FetchDocumentsResponse";
+import { FetchDocumentsResponse } from "../models/FetchDocumentsResponse";
 
 export interface FetchDocumentsRequest {
   url: string;
   token: string;
-  formData: FormData;
+  body: any;
 }
 
 export const fetchDocuments = createAsyncThunk(
   "documents/fetchDocuments", // action type
-  async ({ url, token, formData }: FetchDocumentsRequest, thunkApi) => {
+  async ({ url, token, body }: FetchDocumentsRequest, thunkApi) => {
     try {
-      const response: FetchDocumentsResponse = await axios.post(url, formData, {
+      const response: FetchDocumentsResponse = await axios.post(url, body, {
         headers: {
-          "Content-Type": "multipart/form-data",
+          "Content-Type": "application/json",
           "Access-Control-Allow-Origin": "*",
           Authorization: "Bearer " + token,
         },
