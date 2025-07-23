@@ -73,8 +73,8 @@ const DocumentsPage = () => {
       session_id: "",
       token: idToken,
       timestamp: getFormattedTimestamp(),
-      TagsReferenceDataFrontend: JSON.stringify([]),
-      KnowledgeAssistantInformationFrontend: JSON.stringify([]),
+      TagsReferenceDataFrontend: [],
+      KnowledgeAssistantInformationFrontend: [],
       orch_config_id: pluginList[0].PluginKeys.orch_config_id,
       orch_config_key: pluginList[0].PluginKeys.orch_config_key,
     };
