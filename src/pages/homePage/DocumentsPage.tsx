@@ -68,8 +68,8 @@ const DocumentsPage = () => {
     const idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
 
     const body = {
-      session_id: "xxxx",
-      token: "xxxx",
+      session_id: "",
+      token: idToken,
       timestamp: getFormattedTimestamp(),
       TagsReferenceDataFrontend: JSON.stringify([]),
       KnowledgeAssistantInformationFrontend: JSON.stringify([]),
@@ -78,7 +78,7 @@ const DocumentsPage = () => {
     };
 
     if (url) {
-      dispatch(fetchDocuments({ url, token: idToken ?? "", body }));
+      dispatch(fetchDocuments({ url, body }));
     }
   }, [dispatch, clientConfig, setupApi]);
 
