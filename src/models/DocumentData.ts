@@ -1,16 +1,16 @@
 interface DocumentData {
   id: string;
-  documentName: string;
+  document_name: string;
   version: number;
-  tenantId: string;
+  tenant_id: string;
   topic: string;
   summarization: string;
   expertId: string;
-  expertTags: string;
-  documentInformation: string;
+  expert_tags: string;
+  document_information: string;
   status: string;
-  expertFlag: string;
-  knowledgeSource: string;
+  expert_flag: string;
+  knowledge_source: string;
   processed: string;
   tags: string[];
   timestamp: string;

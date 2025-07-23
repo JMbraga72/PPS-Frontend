@@ -4,9 +4,9 @@ import { DocumentTag } from "../../models/DocumentTag";
 export interface FetchDocumentsResponse {
   id: string;
   token: string;
-  authFlag: string;
-  sessionFlag: string;
+  auth_flag: string;
+  session_flag: string;
   allAgentsMessages: string;
-  tagsReferenceDataFrontend: DocumentTag[];
-  knowledgeAssistantInformationFrontend: DocumentData[];
+  TagsReferenceDataFrontend: DocumentTag[];
+  KnowledgeAssistantInformationFrontend: DocumentData[];
 }

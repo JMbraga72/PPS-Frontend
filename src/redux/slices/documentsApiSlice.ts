@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { fetchDocuments } from "../api/fetchDocuments";
 import { FetchDocumentsResponse } from "../models/FetchDocumentsResponse";
+import DocumentData from "../../models/DocumentData";
 
 interface DocumentsSliceState {
   data: FetchDocumentsResponse | null;
@@ -24,9 +25,18 @@ const documentsSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(fetchDocuments.fulfilled, (state, action) => {
+      .addCase(fetchDocuments.fulfilled, (state, action: any) => {
         state.loading = false;
-        state.data = action.payload;
+
+        const data: FetchDocumentsResponse = action.payload.data;
+
+        data.KnowledgeAssistantInformationFrontend =
+          data.KnowledgeAssistantInformationFrontend.map((d: DocumentData) => ({
+            ...d,
+            isChecked: false,
+          }));
+
+        state.data = data;
       })
       .addCase(fetchDocuments.rejected, (state, action) => {
         state.loading = false;

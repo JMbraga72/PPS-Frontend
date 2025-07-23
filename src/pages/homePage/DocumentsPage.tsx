@@ -39,13 +39,15 @@ const DocumentsPage = () => {
   const dispatch = useAppDispatch();
   const { accounts } = useMsal();
 
-  const { documents, clientConfig, setupApi } = useSelector(
+  const { documentsState, clientConfig, setupApi } = useSelector(
     (state: RootState) => ({
-      documents: state.documents,
+      documentsState: state.documentsApi,
       clientConfig: state.clientConfig,
       setupApi: state.setupApi,
     }),
   );
+
+  const documents = documentsState.data?.KnowledgeAssistantInformationFrontend;
 
   const [showModal, setShowModal] = useState(false);
 
@@ -109,6 +111,10 @@ const DocumentsPage = () => {
   };
 
   const onConfirmClick = () => {
+    if (!documents) {
+      return;
+    }
+
     const anyDocumentToApprove = documents.some(
       (d) => d.isChecked && d.isApproved === NOT_APPROVED_DOCUMENT,
     );
@@ -150,7 +156,8 @@ const DocumentsPage = () => {
     };
   }, [loading]);
 
-  const enabled: boolean = documents.some((d) => d.isChecked);
+  const enabled: boolean =
+    documents !== undefined && documents.some((d) => d.isChecked);
 
   return (
     <div className="flex flex-col">
@@ -179,7 +186,9 @@ const DocumentsPage = () => {
           <CircularProgress color="success" />
         </div>
       )}
-      {!loading && <DocumentTable currentFilter={currentFilter} />}
+      {!loading && documents && (
+        <DocumentTable documents={documents} currentFilter={currentFilter} />
+      )}
 
       {showModal && (
         <ApproveAllDocumentsModal

@@ -22,7 +22,19 @@ const TableRow = ({ data, setData }: TableRowProps) => {
   const [showModal, setShowModal] = useState(false);
   const navigate = useNavigate();
 
-  const { isChecked, documentName, version, topic, summarization, tags } = data;
+  const {
+    isChecked,
+    document_name: documentName,
+    version,
+    topic,
+    summarization,
+    tags,
+  } = data;
+
+  const summary =
+    summarization.length <= 100
+      ? summarization
+      : summarization.substring(0, 100) + "...";
 
   const isApproved: boolean = data.isApproved === APPROVED_DOCUMENT;
 
@@ -62,7 +74,7 @@ const TableRow = ({ data, setData }: TableRowProps) => {
       <td className="text-xs sm:text-sm">{version}</td>
       <td className="text-xs sm:text-sm">{"-"}</td>
       <td className="text-xs sm:text-sm">{topic}</td>
-      <td className="text-xs sm:text-sm">{summarization}</td>
+      <td className="text-xs sm:text-sm">{summary}</td>
       <td className="text-xs sm:text-sm">{tags.join(", ")}</td>
       <td className="text-right">
         <EditButton onClick={onEditButtonClick} />
