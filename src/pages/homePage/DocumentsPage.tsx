@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import Button from "../../common/Button";
-import {
-  DocumentsState,
-  updateAllDocuments,
-} from "../../redux/slices/documentsSlice";
+import { updateAllDocuments } from "../../redux/slices/documentsSlice";
 import { DocumentFilters } from "../../models/DocumentFilters";
 import TableFilters from "./components/TableFilters";
 import DocumentTable from "./components/DocumentTable";
@@ -20,6 +17,12 @@ import {
 } from "../../messages/toast-messages";
 import { IoMdRefreshCircle as RefreshButton } from "react-icons/io";
 import CircularProgress from "@mui/material/CircularProgress";
+import { fetchDocuments } from "../../redux/api/fetchDocuments";
+import { RootState } from "../../redux/store/app.redux.store";
+import { useAppDispatch } from "../../hooks";
+import { useMsal } from "@azure/msal-react";
+import { getFormattedTimestamp } from "./helpers/document-page-helper-functions";
+import { requestSetupApi } from "../../redux/api/requestSetupApi";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -33,14 +36,71 @@ const options: DocumentFilters[] = [
 ];
 
 const DocumentsPage = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
+  const { accounts } = useMsal();
+
+  const { documentsState, clientConfig, setupApi } = useSelector(
+    (state: RootState) => ({
+      documentsState: state.documentsApi,
+      clientConfig: state.clientConfig,
+      setupApi: state.setupApi,
+    }),
+  );
+
+  const documents = documentsState.data?.KnowledgeAssistantInformationFrontend;
 
   const [showModal, setShowModal] = useState(false);
-  const documents = useSelector((state: DocumentsState) => state.documents);
 
   const [loading, setLoading] = useState(false);
 
   const [currentFilter, setCurrentFilter] = useState(options[0]);
+
+  useEffect(() => {
+    const pluginList = setupApi?.data?.PluginList;
+
+    if (
+      !clientConfig.data?.messageApi ||
+      !pluginList ||
+      pluginList.length === 0
+    ) {
+      return;
+    }
+
+    const url = clientConfig.data?.messageApi ?? "";
+    const idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
+
+    const body = {
+      session_id: "",
+      token: idToken,
+      timestamp: getFormattedTimestamp(),
+      TagsReferenceDataFrontend: JSON.stringify([]),
+      KnowledgeAssistantInformationFrontend: JSON.stringify([]),
+      orch_config_id: pluginList[0].PluginKeys.orch_config_id,
+      orch_config_key: pluginList[0].PluginKeys.orch_config_key,
+    };
+
+    if (url) {
+      dispatch(fetchDocuments({ url, body }));
+    }
+  }, [dispatch, clientConfig, setupApi]);
+
+  useEffect(() => {
+    if (!clientConfig?.data?.setupApi) {
+      return;
+    }
+
+    const setupApiUrl = clientConfig.data.setupApi ?? "";
+
+    if (setupApiUrl) {
+      dispatch(
+        requestSetupApi({
+          url: setupApiUrl,
+          setupApiConfigId: "3",
+          setupApiConfigKey: "setup-api-knowledge-assistant-2",
+        }),
+      );
+    }
+  }, [dispatch, clientConfig]);
 
   const onApproveClick = () => {
     setShowModal(true);
@@ -51,6 +111,10 @@ const DocumentsPage = () => {
   };
 
   const onConfirmClick = () => {
+    if (!documents) {
+      return;
+    }
+
     const anyDocumentToApprove = documents.some(
       (d) => d.isChecked && d.isApproved === NOT_APPROVED_DOCUMENT,
     );
@@ -92,7 +156,8 @@ const DocumentsPage = () => {
     };
   }, [loading]);
 
-  const enabled: boolean = documents.some((d) => d.isChecked);
+  const enabled: boolean =
+    documents !== undefined && documents.some((d) => d.isChecked);
 
   return (
     <div className="flex flex-col">
@@ -121,7 +186,9 @@ const DocumentsPage = () => {
           <CircularProgress color="success" />
         </div>
       )}
-      {!loading && <DocumentTable currentFilter={currentFilter} />}
+      {!loading && documents && (
+        <DocumentTable documents={documents} currentFilter={currentFilter} />
+      )}
 
       {showModal && (
         <ApproveAllDocumentsModal

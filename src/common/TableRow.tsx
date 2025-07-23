@@ -24,13 +24,17 @@ const TableRow = ({ data, setData }: TableRowProps) => {
 
   const {
     isChecked,
-    documentName,
+    document_name: documentName,
     version,
-    transcription,
     topic,
-    summary,
+    summarization,
     tags,
   } = data;
+
+  const summary =
+    summarization.length <= 100
+      ? summarization
+      : summarization.substring(0, 100) + "...";
 
   const isApproved: boolean = data.isApproved === APPROVED_DOCUMENT;
 
@@ -68,12 +72,10 @@ const TableRow = ({ data, setData }: TableRowProps) => {
       </td>
       <td className="text-left text-xs sm:text-sm">{documentName}</td>
       <td className="text-xs sm:text-sm">{version}</td>
-      <td className="text-xs sm:text-sm">{transcription}</td>
+      <td className="text-xs sm:text-sm">{"-"}</td>
       <td className="text-xs sm:text-sm">{topic}</td>
       <td className="text-xs sm:text-sm">{summary}</td>
-      <td className="text-xs sm:text-sm">
-        {tags.map((tag) => tag.name).join(", ")}
-      </td>
+      <td className="text-xs sm:text-sm">{tags.join(", ")}</td>
       <td className="text-right">
         <EditButton onClick={onEditButtonClick} />
       </td>

@@ -1,15 +1,21 @@
-import { DocumentTag } from "./DocumentTag";
-
 interface DocumentData {
   id: string;
-  documentName: string;
-  version: string;
-  transcription: string;
+  document_name: string;
+  version: number;
+  tenant_id: string;
   topic: string;
-  summary: string;
-  tags: DocumentTag[];
-  isChecked: boolean;
+  summarization: string;
+  expertId: string;
+  expert_tags: string;
+  document_information: string;
+  status: string;
+  expert_flag: string;
+  knowledge_source: string;
+  processed: string;
+  tags: string[];
+  timestamp: string;
   isApproved: number;
+  isChecked: boolean;
 }
 
 export default DocumentData;

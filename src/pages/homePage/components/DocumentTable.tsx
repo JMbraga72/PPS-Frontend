@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { DocumentFilters } from "../../../models/DocumentFilters";
 import {
-  DocumentsState,
   updateAllDocuments,
   updateDocument,
 } from "../../../redux/slices/documentsSlice";
@@ -12,12 +11,11 @@ import Checkbox from "../../../common/Checkbox";
 import TableRow from "../../../common/TableRow";
 
 interface DocumentTableProps {
+  documents: DocumentData[];
   currentFilter: DocumentFilters;
 }
 
-const DocumentTable = ({ currentFilter }: DocumentTableProps) => {
-  const documents = useSelector((state: DocumentsState) => state.documents);
-
+const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
   const filteredDocuments = getFilteredDocuments(documents, currentFilter);
 
   const dispatch = useDispatch();

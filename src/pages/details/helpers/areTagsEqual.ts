@@ -1,20 +1,12 @@
-import { DocumentTag } from "../../../models/DocumentTag";
-
-const areTagsEqual = (
-  documentTags: DocumentTag[],
-  selectedTags: DocumentTag[],
-) => {
+const areTagsEqual = (documentTags: string[], selectedTags: string[]) => {
   if (documentTags.length !== selectedTags.length) {
     return false;
   }
 
-  const documentTagIds = documentTags.map((t) => t.id);
-  const selectedTagIds = selectedTags.map((t) => t.id);
-
   var areEqual = true;
 
-  documentTagIds.forEach((id: string) => {
-    if (!selectedTagIds.includes(id)) {
+  documentTags.forEach((tagName: string) => {
+    if (!selectedTags.includes(tagName)) {
       areEqual = false;
       return;
     }
