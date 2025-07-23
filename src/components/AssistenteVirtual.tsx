@@ -58,7 +58,7 @@ function AssistenteVirtual() {
     enableEndedPopup: true,
     enableFeedback: true,
     displayAgents: true,
-    enableAudio: true
+    enableAudio: true,
   });
 
   const sidebarRef = useRef<HTMLDivElement>(null);
@@ -98,13 +98,20 @@ function AssistenteVirtual() {
   // Fetch dos plugins
   const fetchPlugins = async () => {
     try {
-      const response = await axios.get(setupApi, {
-        headers: {
-          mode: "no-cors",
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
+      const response = await axios.post(
+        setupApi,
+        {
+          setup_api_config_id: "100",
+          setup_api_config_key: "setup-api-conversationalAI-test",
         },
-      });
+        {
+          headers: {
+            mode: "no-cors",
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+        },
+      );
       var plugins = response.data;
       console.log("Plugins", response);
       console.log(setupApi);
@@ -205,10 +212,15 @@ function AssistenteVirtual() {
           setTabText(data.tabText || "Logo");
           setPluginsTitle(data.pluginsTitle || "Plugins");
           setButtonLabels({
-            newChatButton: data.newChatButton[language] || data.newChatButton["en"],
-            darkModeButton: data.darkModeButton[language] || data.darkModeButton["en"],
-            lightModeButton: data.lightModeButton[language] || data.lightModeButton["en"],
-            availableLanguagesTitle: data.availableLanguagesTitle[language] || data.availableLanguagesTitle["en"],
+            newChatButton:
+              data.newChatButton[language] || data.newChatButton["en"],
+            darkModeButton:
+              data.darkModeButton[language] || data.darkModeButton["en"],
+            lightModeButton:
+              data.lightModeButton[language] || data.lightModeButton["en"],
+            availableLanguagesTitle:
+              data.availableLanguagesTitle[language] ||
+              data.availableLanguagesTitle["en"],
           });
         }
         console.log("Selected", language);

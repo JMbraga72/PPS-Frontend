@@ -41,8 +41,8 @@ updateFavicon();
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(
   <MsalProvider instance={msalInstance}>
-    <AuthWrapper>
-      <App />
-    </AuthWrapper>
+    {/* <AuthWrapper> */}
+    <App />
+    {/* </AuthWrapper> */}
   </MsalProvider>,
 );
