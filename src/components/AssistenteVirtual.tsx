@@ -97,21 +97,18 @@ function AssistenteVirtual() {
 
   // Fetch dos plugins
   const fetchPlugins = async () => {
+    const formData = new FormData();
+
+    formData.append("setup_api_config_id", "100");
+    formData.append("setup_api_config_key", "setup-api-conversationalAI-test");
+
     try {
-      const response = await axios.post(
-        setupApi,
-        {
-          setup_api_config_id: "100",
-          setup_api_config_key: "setup-api-conversationalAI-test",
+      const response = await axios.post(setupApi, formData, {
+        headers: {
+          mode: "no-cors",
+          "Access-Control-Allow-Origin": "*",
         },
-        {
-          headers: {
-            mode: "no-cors",
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
-        },
-      );
+      });
       var plugins = response.data;
       console.log("Plugins", response);
       console.log(setupApi);
