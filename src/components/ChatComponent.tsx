@@ -117,7 +117,7 @@ function ChatComponent({
 
       const apiResponse = response.data.response;
 
-      setSessionId(response.data.session_id);
+      setSessionId(response.data?.session_id ?? "");
       setToken(response.data.token);
 
       // ================================ ALTERNATIVE TO TYING METHOD ============================================

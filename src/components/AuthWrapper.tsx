@@ -72,7 +72,7 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
             console.error(error);
           });
       },
-      55 * 60 * 1000, // 55 minutes
+      55 * 60 * 1000 // 55 minutes
     );
 
     return () => {

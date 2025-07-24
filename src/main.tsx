@@ -8,6 +8,9 @@ import { MsalProvider } from "@azure/msal-react";
 
 export const msalInstance = new PublicClientApplication(msalConfig);
 
+const authentication = import.meta.env.VITE_AUTHENTICATION;
+const authWrapper = authentication === undefined || authentication === "true";
+
 // Function to update favicon dynamically
 const updateFavicon = async () => {
   try {
@@ -41,8 +44,11 @@ updateFavicon();
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(
   <MsalProvider instance={msalInstance}>
-    <AuthWrapper>
-      <App />
-    </AuthWrapper>
+    {authWrapper && (
+      <AuthWrapper>
+        <App />
+      </AuthWrapper>
+    )}
+    {!authWrapper && <App />}
   </MsalProvider>
 );
