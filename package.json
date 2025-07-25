@@ -16,7 +16,7 @@
     "@fancyapps/ui": "^5.0.36",
     "@fluentui/react-icons": "^2.0.264",
     "@testing-library/react": "^16.2.0",
-    "axios": "^1.7.7",
+    "axios": "^1.11.0",
     "country-flag-icons": "^1.5.14",
     "docx-preview": "^0.3.4",
     "docxtemplater": "^3.58.4",

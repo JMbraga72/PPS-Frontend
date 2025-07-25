@@ -115,7 +115,7 @@ function ChatComponent({
         timeout: 10000000,
       });
 
-      const apiResponse = response.data.response;
+      const apiResponse = response.data["user_output"];
 
       setSessionId(response.data?.session_id ?? "");
       setToken(response.data.token);

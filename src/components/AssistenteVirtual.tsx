@@ -17,7 +17,7 @@ import { Language } from "../models/Language";
 function AssistenteVirtual() {
   const [inputEnable, setInputEnable] = useState<boolean>(true);
   const [pluginRequestData, setPluginRequest] = useState<PluginRequest | null>(
-    null,
+    null
   );
   const [activedPlugin, setActivedPlugin] = useState<PluginMeta | null>(null);
   const [setupApi, setSetupApi] = useState<string>("");
@@ -97,18 +97,18 @@ function AssistenteVirtual() {
 
   // Fetch dos plugins
   const fetchPlugins = async () => {
+    if (!setupApi) {
+      return;
+    }
+
     const formData = new FormData();
 
     formData.append("setup_api_config_id", "100");
     formData.append("setup_api_config_key", "setup-api-conversationalAI-test");
 
     try {
-      const response = await axios.post(setupApi, formData, {
-        headers: {
-          mode: "no-cors",
-          "Access-Control-Allow-Origin": "*",
-        },
-      });
+      const response = await axios.post(setupApi, formData);
+
       var plugins = response.data;
       console.log("Plugins", response);
       console.log(setupApi);
@@ -166,7 +166,7 @@ function AssistenteVirtual() {
         ) {
           const browserLang = navigator.language.split("-")[0]; // Get browser language
           const matchedLanguage = data.languages?.find(
-            (lang: any) => lang.code === browserLang,
+            (lang: any) => lang.code === browserLang
           );
           console.log("Browser", browserLang);
           // Use browser language if match found
