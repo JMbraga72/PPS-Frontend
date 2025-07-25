@@ -23,6 +23,7 @@ import { useAppDispatch } from "../../hooks";
 import { useMsal } from "@azure/msal-react";
 import { getFormattedTimestamp } from "./helpers/document-page-helper-functions";
 import { requestSetupApi } from "../../redux/api/requestSetupApi";
+import { Plugin } from "../../redux/models/SetupApiResponse";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -47,25 +48,13 @@ const DocumentsPage = () => {
     }),
   );
 
-  const documents = documentsState.data?.KnowledgeAssistantInformationFrontend;
-
   const [showModal, setShowModal] = useState(false);
-
-  const [loading, setLoading] = useState(false);
 
   const [currentFilter, setCurrentFilter] = useState(options[0]);
 
-  useEffect(() => {
-    const pluginList = setupApi?.data?.PluginList;
+  const documents = documentsState.data?.KnowledgeAssistantInformationFrontend;
 
-    if (
-      !clientConfig.data?.messageApi ||
-      !pluginList ||
-      pluginList.length === 0
-    ) {
-      return;
-    }
-
+  const requestForDocuments = (pluginList: Plugin[]) => {
     const url = clientConfig.data?.messageApi ?? "";
     const idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
 
@@ -82,9 +71,26 @@ const DocumentsPage = () => {
     if (url) {
       dispatch(fetchDocuments({ url, body }));
     }
+  };
+
+  useEffect(() => {
+    // Request to /message
+    const pluginList = setupApi?.data?.PluginList;
+
+    if (
+      !clientConfig.data?.messageApi ||
+      !pluginList ||
+      pluginList.length === 0 ||
+      documents
+    ) {
+      return;
+    }
+
+    requestForDocuments(pluginList);
   }, [dispatch, clientConfig, setupApi]);
 
   useEffect(() => {
+    // Request to /setupApi
     if (!clientConfig?.data?.setupApi) {
       return;
     }
@@ -138,23 +144,11 @@ const DocumentsPage = () => {
   };
 
   const onRefreshButtonClick = () => {
-    setLoading(true);
+    const pluginList = setupApi?.data?.PluginList;
+
+    // Request to /message
+    pluginList && requestForDocuments(pluginList);
   };
-
-  useEffect(() => {
-    if (!loading) {
-      return;
-    }
-
-    const timeoutId = setTimeout(() => {
-      // HTTP API Request: Request Documents data again from API...
-      setLoading(false);
-    }, 1000);
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
-  }, [loading]);
 
   const enabled: boolean =
     documents !== undefined && documents.some((d) => d.isChecked);
@@ -181,12 +175,13 @@ const DocumentsPage = () => {
         </div>
       </div>
 
-      {loading && (
+      {documentsState.loading && (
         <div className="m-8 flex justify-center">
           <CircularProgress color="success" />
         </div>
       )}
-      {!loading && documents && (
+
+      {!documentsState.loading && documents && (
         <DocumentTable documents={documents} currentFilter={currentFilter} />
       )}
 

@@ -10,6 +10,9 @@ import AuthWrapper from "./components/AuthWrapper";
 
 export const msalInstance = new PublicClientApplication(msalConfig);
 
+const authentication = import.meta.env.VITE_AUTHENTICATION;
+const authWrapper = authentication === undefined || authentication === "true";
+
 // Function to update favicon dynamically
 const updateFavicon = async () => {
   try {
@@ -44,9 +47,12 @@ const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(
   <MsalProvider instance={msalInstance}>
     <Provider store={appStore}>
-      <AuthWrapper>
-        <App />
-      </AuthWrapper>
+      {authWrapper && (
+        <AuthWrapper>
+          <App />
+        </AuthWrapper>
+      )}
+      {!authWrapper && <App />}
     </Provider>
   </MsalProvider>,
 );
