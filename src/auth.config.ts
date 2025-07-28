@@ -10,6 +10,7 @@ export const msalConfig = {
   auth: {
     clientId,
     authority: `https://DS2GTHR.ciamlogin.com/${tenantId}/oauth2/v2.0/authorize`,
+    knownAuthorities: ["DS2GTHR.ciamlogin.com"],
     redirectUri: import.meta.env.VITE_REDIRECT_URI, // Environment variable to redirect back to the application
   },
   cache: {
