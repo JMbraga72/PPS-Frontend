@@ -9,7 +9,7 @@ const tenantId = "b4e626d0-49bc-45f9-adfe-80f4dfa8ccac";
 export const msalConfig = {
   auth: {
     clientId,
-    authority: `https://DS2GTHR.ciamlogin.com/${tenantId}/oauth2/v2.0/authorize`,
+    authority: `https://DS2GTHR.ciamlogin.com/${tenantId}`,
     knownAuthorities: ["DS2GTHR.ciamlogin.com"],
     redirectUri: import.meta.env.VITE_REDIRECT_URI, // Environment variable to redirect back to the application
   },
