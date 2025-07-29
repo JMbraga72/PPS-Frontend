@@ -107,13 +107,17 @@ function ChatComponent({
         ? activedPlugin.PluginHost
         : `https://${activedPlugin.PluginHost}`;
 
-      const response = await axios.post(url + "/message", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          "Access-Control-Allow-Origin": "*", // WARNING -> THIS MUST HAVE THE URL/message OF THE ORCHESTRATOR. ELSE IT MIGHT BE PRONE TO ERRORS.
-        },
-        timeout: 10000000,
-      });
+      const response = await axios.post(
+        "https://devappbke.conversational2gthr.com/message",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+            "Access-Control-Allow-Origin": "*", // WARNING -> THIS MUST HAVE THE URL/message OF THE ORCHESTRATOR. ELSE IT MIGHT BE PRONE TO ERRORS.
+          },
+          timeout: 10000000,
+        }
+      );
 
       const apiResponse = response.data["user_output"];
 
