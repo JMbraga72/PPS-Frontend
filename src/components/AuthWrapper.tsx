@@ -16,13 +16,16 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
   const { instance, accounts } = useMsal();
 
   const [authToken, setAuthToken] = useState("");
-  console.log(authToken);
 
   useEffect(() => {
-    if (accounts.length > 0) {
+    if (accounts.length > 0 || authToken) {
       setAuthToken(accounts[0].idToken ?? "");
       return;
     }
+
+    debugger;
+
+    console.log("Logging in...");
 
     const timer = setTimeout(() => {
       instance.loginRedirect(loginRequest);
@@ -31,7 +34,7 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
     return () => {
       clearTimeout(timer);
     };
-  }, [accounts]);
+  }, [accounts, authToken]);
 
   useEffect(() => {
     if (accounts.length === 0) {
