@@ -23,10 +23,6 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
       return;
     }
 
-    debugger;
-
-    console.log("Logging in...");
-
     const timer = setTimeout(() => {
       instance.loginRedirect(loginRequest);
     }, 1000);
