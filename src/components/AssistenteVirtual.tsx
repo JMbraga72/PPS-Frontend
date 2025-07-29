@@ -107,6 +107,7 @@ function AssistenteVirtual() {
     formData.append("setup_api_config_key", "setup-api-conversationalAI-test");
 
     try {
+      console.log("Setupapi: ", setupApi);
       const response = await axios.post(setupApi, formData);
 
       var plugins = response.data;
