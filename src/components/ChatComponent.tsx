@@ -58,6 +58,8 @@ function ChatComponent({
 }: ChatComponentProps) {
   const { accounts } = useMsal();
 
+  console.log(accounts);
+
   const [inputText, setInputText] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isUserAtBottom, setIsUserAtBottom] = useState<boolean>(true);

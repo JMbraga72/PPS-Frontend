@@ -110,7 +110,6 @@ function AssistenteVirtual() {
       setPluginRequest(response.data);
       if (plugins?.NumberOfPlugins === 1) {
         setActivedPlugin(plugins.PluginList[0]);
-        console.log(plugins.PluginList[0]); // new for seeing what the plugin contains
         setInputEnable(true);
         plugins.PluginList[0].PluginType = "chatbot";
         setPluginType(plugins.PluginList[0].PluginType);
@@ -153,7 +152,6 @@ function AssistenteVirtual() {
         ) {
           setShowLanguageSelection(false);
           setLanguage(data.preferedLanguage);
-          console.log("ESTOU NO PREF", data.preferedLanguage);
         } else if (
           data.enableFeatures.browserLanguage &&
           !data.enableFeatures.preferenceLanguage
@@ -162,7 +160,6 @@ function AssistenteVirtual() {
           const matchedLanguage = data.languages?.find(
             (lang: any) => lang.code === browserLang
           );
-          console.log("Browser", browserLang);
           // Use browser language if match found
           if (matchedLanguage) {
             setLanguage(matchedLanguage.code);
@@ -170,16 +167,13 @@ function AssistenteVirtual() {
           } else {
             setShowLanguageSelection(true); // Show language selection if no match found
           }
-          console.log("ESTOU NO BROWSER", matchedLanguage.code);
         } else {
           const savedLanguage = localStorage.getItem("language");
-          console.log("Saved", savedLanguage);
           if (savedLanguage) {
             setLanguage(savedLanguage); // Use saved language from localStorage
           } else {
             setShowLanguageSelection(true); // Show selection if no language is saved
           }
-          console.log("ESTOU NO LOCAL", savedLanguage);
         }
       } catch (error) {
         console.error("Error fetching client configuration:", error);
@@ -214,7 +208,6 @@ function AssistenteVirtual() {
               data.availableLanguagesTitle["en"],
           });
         }
-        console.log("Selected", language);
       } catch (error) {
         console.error("Error fetching client configuration:", error);
       } finally {
