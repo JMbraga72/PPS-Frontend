@@ -5,6 +5,7 @@ import AddNewTagModal from "../../../components/AddNewTagModal";
 import { toast } from "react-toastify";
 import { NEW_TAG_HAS_BEEN_CREATED_SUCCESS_MESSAGE } from "../../../messages/toast-messages";
 import { DocumentTag } from "../../../models/DocumentTag";
+import TagsInput from "./TagsInput";
 
 interface DocumentEditTableProps {
   document: DocumentData;
@@ -43,7 +44,7 @@ const DocumentEditTable = ({
                 <th className="w-[10%] bg-black px-4 py-2 font-normal text-white">
                   Document Name
                 </th>
-                <th className="px-4">{document.documentName}</th>
+                <th className="px-4">{document.document_name}</th>
               </tr>
             </thead>
             <tbody>
@@ -72,10 +73,10 @@ const DocumentEditTable = ({
               <tr className="border-b border-t border-[#DCDCDC]">
                 <td className="w-[20%] bg-black px-4 py-2 text-white">Tags</td>
                 <td className="flex items-center justify-between px-4 py-1">
-                  {/* <TagsInput
+                  <TagsInput
                     selectedTags={selectedTags}
                     setSelectedTags={setSelectedTags}
-                  /> */}
+                  />
 
                   <button
                     className="group rounded-full bg-[#298F6D] p-2 transition-all"

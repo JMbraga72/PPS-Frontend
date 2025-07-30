@@ -72,7 +72,7 @@ const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
           <tbody>
             {filteredDocuments.map((document: DocumentData) => (
               <TableRow
-                key={document.id}
+                key={document.document_name}
                 data={document}
                 setData={onDataChange}
               />

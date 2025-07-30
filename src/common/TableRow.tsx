@@ -43,7 +43,7 @@ const TableRow = ({ data, setData }: TableRowProps) => {
   };
 
   const onEditButtonClick = () => {
-    navigate(`/documents/${data.id}`);
+    navigate(`/documents?documentName=${documentName.replace("#", "@")}`);
   };
 
   const hideModal = () => {

@@ -6,10 +6,7 @@ import CancelButton from "../../components/buttons/CancelButton";
 import ApproveButton from "../../components/buttons/ApproveButton";
 import SaveButton from "../../components/buttons/SaveButton";
 import DocumentData from "../../models/DocumentData";
-import {
-  DocumentsState,
-  updateDocument,
-} from "../../redux/slices/documentsSlice";
+import { updateDocument } from "../../redux/slices/documentsSlice";
 import areTagsEqual from "./helpers/areTagsEqual";
 import {
   APPROVED_DOCUMENT,
@@ -23,15 +20,26 @@ import {
   DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE,
   SAVE_SUCCESS_MESSAGE,
 } from "../../messages/toast-messages";
+import { useQuery } from "../../hooks";
+import { RootState } from "../../redux/store/app.redux.store";
 
 const DocumentsDetailsPage = () => {
   const dispatch = useDispatch();
 
   const navigate = useNavigate();
-  const { id } = useParams();
+  const query = useQuery();
 
-  const documentToEdit: DocumentData | undefined = useSelector(
-    (state: DocumentsState) => state.documents.find((doc) => doc.id === id),
+  const documentSearchQuery = query.get("documentName");
+
+  const documentName = documentSearchQuery?.replace("@", "#");
+
+  const allDocuments = useSelector(
+    (state: RootState) =>
+      state.documentsApi.data?.KnowledgeAssistantInformationFrontend,
+  );
+
+  const documentToEdit: DocumentData | undefined = allDocuments?.find(
+    (d) => d.document_name === documentName,
   );
 
   const isApproved: boolean =
@@ -139,7 +147,7 @@ const DocumentsDetailsPage = () => {
 
           {showApproveConfirmModal && (
             <ApproveDocumentModal
-              documentName={documentToEdit.documentName}
+              documentName={documentName ?? ""}
               onConfirmClick={onApproveConfirmClick}
               onCancelClick={onApproveCancelClick}
             />

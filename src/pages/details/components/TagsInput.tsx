@@ -1,24 +1,24 @@
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { TagsState } from "../../../redux/slices/tagsSlice";
-import { DocumentTag } from "../../../models/DocumentTag";
 import Checkbox from "../../../common/Checkbox";
+import { RootState } from "../../../redux/store/app.redux.store";
 
 interface TagsInputProps {
-  selectedTags: DocumentTag[];
-  setSelectedTags: Dispatch<SetStateAction<DocumentTag[]>>;
+  selectedTags: string[];
+  setSelectedTags: Dispatch<SetStateAction<string[]>>;
 }
 
 const TagsInput = ({ selectedTags, setSelectedTags }: TagsInputProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const documentTags = useSelector((state: TagsState) => state.tags);
+  const documentsData = useSelector((state: RootState) => state.documentsApi);
+
+  const tags = documentsData.data?.TagsReferenceDataFrontend ?? [];
+  const documentTags = tags.map((t) => t.name).sort();
 
   const [showSelectTagsModal, setShowSelectTagsModal] = useState(false);
 
-  const marginTop = documentTags.length * 54;
-
-  const toggleOption = (tag: DocumentTag) => {
+  const toggleOption = (tag: string) => {
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((v) => v !== tag) : [...prev, tag],
     );
@@ -36,46 +36,39 @@ const TagsInput = ({ selectedTags, setSelectedTags }: TagsInputProps) => {
   }, []);
 
   return (
-    <>
-      <div className="flex items-center" ref={dropdownRef}>
-        <div className="flex items-center">
-          <div
-            onClick={() => setShowSelectTagsModal((prev) => !prev)}
-            className="cursor-pointer rounded border border-gray-300 bg-white px-4 py-2"
-          >
-            {"Select tags"}
-          </div>
-          <div className="flex flex-col px-2 md:flex-row">
-            {documentTags
-              .filter((tag) => selectedTags.includes(tag))
-              .map((tag) => tag.name)
-              .join(", ")}
-          </div>
+    <div className="flex items-center" ref={dropdownRef}>
+      <div className="flex items-center">
+        <div
+          onClick={() => setShowSelectTagsModal((prev) => !prev)}
+          className="cursor-pointer rounded border border-gray-300 bg-white px-4 py-2"
+        >
+          {"Select tags"}
         </div>
-
-        {showSelectTagsModal && (
-          <div
-            className={`absolute z-10 ml-4 mt-[${marginTop}px] rounded border border-gray-300 bg-white shadow-lg`}
-          >
-            {documentTags.map((tag: DocumentTag) => (
-              <label
-                key={tag.id}
-                className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
-              >
-                <Checkbox
-                  checked={selectedTags.includes(tag)}
-                  onChange={() => toggleOption(tag)}
-                />
-                <p className="ml-2">{tag.name}</p>
-              </label>
-            ))}
-          </div>
-        )}
+        <div className="flex flex-col px-2 md:flex-row">
+          {documentTags.filter((tag) => selectedTags.includes(tag)).join(", ")}
+        </div>
       </div>
-    </>
+
+      {showSelectTagsModal && (
+        <div
+          className={`absolute z-10 ml-4 mt-[260px] h-[200px] overflow-auto rounded border border-gray-300 bg-white shadow-lg`}
+        >
+          {documentTags.map((tag: string) => (
+            <label
+              key={tag}
+              className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+            >
+              <Checkbox
+                checked={selectedTags.includes(tag)}
+                onChange={() => toggleOption(tag)}
+              />
+              <p className="ml-2">{tag}</p>
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
-
-const mapToTagName = (tags: DocumentTag[]) => tags.map((t) => t.name);
 
 export default TagsInput;

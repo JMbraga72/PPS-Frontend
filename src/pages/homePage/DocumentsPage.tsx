@@ -54,6 +54,20 @@ const DocumentsPage = () => {
 
   const documents = documentsState.data?.KnowledgeAssistantInformationFrontend;
 
+  const requestForSetupApi = () => {
+    const setupApiUrl = clientConfig.data.setupApi ?? "";
+
+    if (setupApiUrl) {
+      dispatch(
+        requestSetupApi({
+          url: setupApiUrl,
+          setupApiConfigId: "3",
+          setupApiConfigKey: "setup-api-knowledge-assistant-2",
+        }),
+      );
+    }
+  };
+
   const requestForDocuments = (pluginList: Plugin[]) => {
     const url = clientConfig.data?.messageApi ?? "";
     const idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
@@ -95,17 +109,7 @@ const DocumentsPage = () => {
       return;
     }
 
-    const setupApiUrl = clientConfig.data.setupApi ?? "";
-
-    if (setupApiUrl) {
-      dispatch(
-        requestSetupApi({
-          url: setupApiUrl,
-          setupApiConfigId: "3",
-          setupApiConfigKey: "setup-api-knowledge-assistant-2",
-        }),
-      );
-    }
+    requestForSetupApi();
   }, [dispatch, clientConfig]);
 
   const onApproveClick = () => {
@@ -144,6 +148,11 @@ const DocumentsPage = () => {
   };
 
   const onRefreshButtonClick = () => {
+    if (!setupApi.data) {
+      requestForSetupApi();
+      return;
+    }
+
     const pluginList = setupApi?.data?.PluginList;
 
     // Request to /message
@@ -175,11 +184,19 @@ const DocumentsPage = () => {
         </div>
       </div>
 
-      {documentsState.loading && (
-        <div className="m-8 flex justify-center">
-          <CircularProgress color="success" />
-        </div>
-      )}
+      {documentsState.loading ||
+        (setupApi.loading && (
+          <div className="m-8 flex justify-center">
+            <CircularProgress color="success" />
+          </div>
+        ))}
+
+      {documentsState.error ||
+        (setupApi.error && (
+          <div className="mt-2 flex justify-center text-red-700">
+            The MI Expert is currently offline. We will be back online soon.
+          </div>
+        ))}
 
       {!documentsState.loading && documents && (
         <DocumentTable documents={documents} currentFilter={currentFilter} />
