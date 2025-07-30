@@ -24,6 +24,7 @@ import { SessionType } from "../models/SessionType";
 import { FeatureStates } from "../models/FeatureStates";
 import FeedbackComponent from "./FeedbackComponent";
 import { BACKEND_URL } from "../constants";
+import { useMsal } from "@azure/msal-react";
 
 interface Message {
   id: string; // ID da Mensagem
@@ -55,6 +56,8 @@ function ChatComponent({
   selectedLanguage,
   darkMode,
 }: ChatComponentProps) {
+  const { accounts } = useMsal();
+
   const [inputText, setInputText] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isUserAtBottom, setIsUserAtBottom] = useState<boolean>(true);
@@ -81,6 +84,14 @@ function ChatComponent({
   const lastPlayedMessageRef = useRef<string | null>(null);
   const isPlayingRef = useRef<boolean>(false);
 
+  useEffect(() => {
+    if (accounts.length === 0) {
+      return;
+    }
+
+    setToken(accounts[0].idToken ?? "");
+  }, [accounts]);
+
   // Formatação TimeStamp
   function getFormattedTimestamp() {
     const date = new Date();
@@ -101,11 +112,8 @@ function ChatComponent({
 
     setInputEnable(false);
     setIsLoading(true);
-    try {
-      const url = activedPlugin.PluginHost.startsWith("https")
-        ? activedPlugin.PluginHost
-        : `https://${activedPlugin.PluginHost}`;
 
+    try {
       const response = await axios.post(`${BACKEND_URL}/message`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -116,8 +124,7 @@ function ChatComponent({
 
       const apiResponse = response.data["user_output"];
 
-      setSessionId(response.data?.session_id ?? "");
-      setToken(response.data.token);
+      setSessionId(response.data.id);
 
       // ================================ ALTERNATIVE TO TYING METHOD ============================================
 
@@ -203,8 +210,12 @@ function ChatComponent({
 
   // Envio da mensagem
   const handleSend = async () => {
-    if (!inputText.trim()) return;
+    if (!inputText.trim()) {
+      return;
+    }
+
     const formData = new FormData();
+
     formData.append("user_input", inputText || "");
     formData.append("timestamp", getFormattedTimestamp());
     formData.append("session_id", sessionId);
@@ -228,6 +239,7 @@ function ChatComponent({
     if (uploadedImages.length > 0) {
       uploadedImages.forEach((image) => formData.append("images", image)); // Appending the File object (image)
     }
+
     // Update chat messages
     setMessages((prevMessages) => [
       ...prevMessages,
