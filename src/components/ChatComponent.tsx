@@ -23,6 +23,7 @@ import "./styles.css";
 import { SessionType } from "../models/SessionType";
 import { FeatureStates } from "../models/FeatureStates";
 import FeedbackComponent from "./FeedbackComponent";
+import { BACKEND_URL } from "../constants";
 
 interface Message {
   id: string; // ID da Mensagem
@@ -54,7 +55,6 @@ function ChatComponent({
   selectedLanguage,
   darkMode,
 }: ChatComponentProps) {
-  const [feedbackApi, setFeedbackApi] = useState<string>("");
   const [inputText, setInputText] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isUserAtBottom, setIsUserAtBottom] = useState<boolean>(true);
@@ -65,7 +65,6 @@ function ChatComponent({
   // const [activedPlugin, setActivedPlugin] = useState<PluginMeta | null>(null);
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   const [token, setToken] = useState<string>("");
-  // const [setupApi, setSetupApi] = useState<string>('');
   const [isSessionExpired, setIsSessionExpired] = useState<boolean>(false);
   const [isEndChat, setIsEndChat] = useState<boolean>(false);
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
@@ -107,17 +106,13 @@ function ChatComponent({
         ? activedPlugin.PluginHost
         : `https://${activedPlugin.PluginHost}`;
 
-      const response = await axios.post(
-        "https://devappbke.conversational2gthr.com/message",
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-            "Access-Control-Allow-Origin": "*", // WARNING -> THIS MUST HAVE THE URL/message OF THE ORCHESTRATOR. ELSE IT MIGHT BE PRONE TO ERRORS.
-          },
-          timeout: 10000000,
-        }
-      );
+      const response = await axios.post(`${BACKEND_URL}/message`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          "Access-Control-Allow-Origin": "*", // WARNING -> THIS MUST HAVE THE URL/message OF THE ORCHESTRATOR. ELSE IT MIGHT BE PRONE TO ERRORS.
+        },
+        timeout: 10000000,
+      });
 
       const apiResponse = response.data["user_output"];
 
@@ -254,29 +249,6 @@ function ChatComponent({
     setInputEnable(false);
     await fetchMessage(formData);
   };
-
-  // // Fetch dos plugins
-  // const fetchPlugins = async () => {
-  //     try {
-  //         const response = await axios.get(setupApi, {
-  //             headers: {
-  //                 mode: 'no-cors',
-  //                 'Content-Type': 'application/json',
-  //                 'Access-Control-Allow-Origin': '*',
-  //             },
-  //         });
-  //         const plugins = response.data;
-  //         console.log('Plugins', response);
-  //         console.log(setupApi);
-  //         setPluginRequest(response.data);
-  //         if (plugins?.NumberOfPlugins === 1) {
-  //             setActivedPlugin(plugins.PluginList[0]);
-  //             setInputEnable(true);
-  //         }
-  //     } catch (error) {
-  //         console.error('Failed to fetch plugins:', error);
-  //     }
-  // };
 
   // Function to get the correct Azure voice for the selected language
   const getAzureVoice = (language: string) => {
@@ -545,10 +517,6 @@ function ChatComponent({
           });
         }
 
-        if (data.feedbackApi) {
-          setFeedbackApi(data.feedbackApi);
-        }
-
         console.log("Language Data:", data);
       } catch (error) {
         console.error("Error fetching button states:", error);
@@ -608,13 +576,6 @@ function ChatComponent({
     console.log("Session expired state at beginning", isSessionExpired);
     console.log("Chat ended state at beginning", isEndChat);
   }, []);
-
-  // // Plugin não ativo: fetch dos plugins
-  // useEffect(() => {
-  //     if (!activedPlugin) {
-  //         fetchPlugins();
-  //     }
-  // }, [setupApi])
 
   // Desativar caixa de texto quando a sessão expira
   useEffect(() => {
@@ -863,10 +824,7 @@ function ChatComponent({
                     >
                       {/* Feedback buttons */}
                       {featuresStates.enableFeedback && (
-                        <FeedbackComponent
-                          messageId={message.id ?? ""}
-                          feedbackApi={feedbackApi}
-                        />
+                        <FeedbackComponent messageId={message.id ?? ""} />
                       )}
                       {/* Play audio button */}
                       {featuresStates.enableAudio && (

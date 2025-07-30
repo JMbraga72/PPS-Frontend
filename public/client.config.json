@@ -8,8 +8,6 @@
   "pluginsTitle": "Choose one of these options",
   "logo": "https://png.pngtree.com/png-clipart/20240508/original/pngtree-artificial-intelligence-logo-png-image_15034966.png",
   "favicon": "https://png.pngtree.com/png-clipart/20230411/original/pngtree-artificial-intelligence-robot-illustration-png-image_9047239.png",
-  "setupApi": "https://devappbke.conversational2gthr.com/setup_api",
-  "feedbackApi": "https://devappbke.conversational2gthr.com/feedback",
   "speechKey": "6LP5NgvE56PBmBtpjOoErSLzFQEH0R1gYN2y3fxNDvsQviVXMs1kJQQJ99BFAC5T7U2XJ3w3AAAYACOGxH6Z",
   "speechEndpoint": "https://spsdev.cognitiveservices.azure.com/",
   "inputEnable": true,

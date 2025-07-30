@@ -7,21 +7,18 @@ import {
   AiFillDislike,
 } from "react-icons/ai";
 import { MsgFeedbackRequest } from "../models/requests/MsgFeedbackRequest";
+import { BACKEND_URL } from "../constants";
 
 interface FeedbackComponentProps {
   messageId: string;
-  feedbackApi: string;
 }
 
-const FeedbackComponent = ({
-  messageId,
-  feedbackApi,
-}: FeedbackComponentProps) => {
+const FeedbackComponent = ({ messageId }: FeedbackComponentProps) => {
   const [messageFeedback, setMessageFeedback] = useState<MessageFeedback>({});
 
   const sendFeedbackToBackend = async (
     messageId: string,
-    feedback: Feedback | null,
+    feedback: Feedback | null
   ) => {
     const body: MsgFeedbackRequest = {
       messageId,
@@ -29,7 +26,7 @@ const FeedbackComponent = ({
     };
 
     try {
-      await fetch(feedbackApi, {
+      await fetch(`${BACKEND_URL}/feedback`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

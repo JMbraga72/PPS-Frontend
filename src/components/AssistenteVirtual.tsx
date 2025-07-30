@@ -13,6 +13,7 @@ import { fetchAndUpdateCSSVariables } from "./cssUtils";
 import AppHeader from "./header/AppHeader";
 import { FeatureStates } from "../models/FeatureStates";
 import { Language } from "../models/Language";
+import { BACKEND_URL } from "../constants";
 
 function AssistenteVirtual() {
   const [inputEnable, setInputEnable] = useState<boolean>(true);
@@ -20,7 +21,6 @@ function AssistenteVirtual() {
     null
   );
   const [activedPlugin, setActivedPlugin] = useState<PluginMeta | null>(null);
-  const [setupApi, setSetupApi] = useState<string>("");
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     const savedMode = localStorage.getItem("darkMode");
     return savedMode ? JSON.parse(savedMode).status : false;
@@ -97,22 +97,16 @@ function AssistenteVirtual() {
 
   // Fetch dos plugins
   const fetchPlugins = async () => {
-    if (!setupApi) {
-      return;
-    }
-
     const formData = new FormData();
 
     formData.append("setup_api_config_id", "100");
     formData.append("setup_api_config_key", "setup-api-conversationalAI-test");
 
     try {
-      console.log("Setupapi: ", setupApi);
-      const response = await axios.post(setupApi, formData);
+      const response = await axios.post(`${BACKEND_URL}/setup_api`, formData);
 
       var plugins = response.data;
       console.log("Plugins", response);
-      console.log(setupApi);
       setPluginRequest(response.data);
       if (plugins?.NumberOfPlugins === 1) {
         setActivedPlugin(plugins.PluginList[0]);
@@ -132,7 +126,7 @@ function AssistenteVirtual() {
     if (!activedPlugin) {
       fetchPlugins();
     }
-  }, [setupApi]);
+  }, []);
 
   // Update dos valores configuráveis no ficheiro json
   useEffect(() => {
@@ -147,7 +141,6 @@ function AssistenteVirtual() {
             ...data.enableFeatures,
           });
         }
-        setSetupApi(data.setupApi || "");
         setInputEnable(data.inputEnable ?? true);
         setLogo(data.logo);
         if (data.languages) {
