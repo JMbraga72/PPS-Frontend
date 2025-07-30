@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { IoMdAdd as AddIcon } from "react-icons/io";
 import DocumentData from "../../../models/DocumentData";
 import AddNewTagModal from "../../../components/AddNewTagModal";
@@ -6,6 +6,12 @@ import { toast } from "react-toastify";
 import { NEW_TAG_HAS_BEEN_CREATED_SUCCESS_MESSAGE } from "../../../messages/toast-messages";
 import { DocumentTag } from "../../../models/DocumentTag";
 import TagsInput from "./TagsInput";
+import { useSelector } from "react-redux";
+import { sendDocumentsToBackend } from "../../../redux/api/sendDocumentsToBackend";
+import { RootState } from "../../../redux/store/app.redux.store";
+import { useMsal } from "@azure/msal-react";
+import { getFormattedTimestamp } from "../../homePage/helpers/document-page-helper-functions";
+import { useAppDispatch } from "../../../hooks";
 
 interface DocumentEditTableProps {
   document: DocumentData;
@@ -18,6 +24,11 @@ const DocumentEditTable = ({
   selectedTags,
   setSelectedTags,
 }: DocumentEditTableProps) => {
+  const { accounts } = useMsal();
+  const dispatch = useAppDispatch();
+
+  const [newTagsToCreate, setNewTagsToCreate] = useState<DocumentTag[]>([]);
+
   const [showAddNewTagModal, setAddCreateNewTagModal] = useState(false);
 
   const onCloseClick = () => {
@@ -30,6 +41,7 @@ const DocumentEditTable = ({
 
   const addNewSelectedTag = (newTag: DocumentTag) => {
     setSelectedTags((prev) => [...prev, newTag.name]);
+    setNewTagsToCreate((prev) => [...prev, newTag]);
 
     toast.success(NEW_TAG_HAS_BEEN_CREATED_SUCCESS_MESSAGE);
   };
@@ -74,6 +86,7 @@ const DocumentEditTable = ({
                 <td className="w-[20%] bg-black px-4 py-2 text-white">Tags</td>
                 <td className="flex items-center justify-between px-4 py-1">
                   <TagsInput
+                    newTagsToCreate={newTagsToCreate}
                     selectedTags={selectedTags}
                     setSelectedTags={setSelectedTags}
                   />

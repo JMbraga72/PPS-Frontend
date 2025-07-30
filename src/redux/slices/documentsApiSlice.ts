@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { fetchDocuments } from "../api/fetchDocuments";
 import { FetchDocumentsResponse } from "../models/FetchDocumentsResponse";
 import DocumentData from "../../models/DocumentData";
+import { sendDocumentsToBackend } from "../api/sendDocumentsToBackend";
 
 interface DocumentsSliceState {
   data: FetchDocumentsResponse | null;
@@ -15,33 +16,43 @@ const initialState: DocumentsSliceState = {
   error: null,
 };
 
+const pending = (state: any) => {
+  state.loading = true;
+  state.error = null;
+};
+
+const fulfilled = (state: any, action: any) => {
+  state.loading = false;
+  state.error = null;
+
+  const data: FetchDocumentsResponse = action.payload.data;
+
+  data.KnowledgeAssistantInformationFrontend =
+    data.KnowledgeAssistantInformationFrontend.map((d: DocumentData) => ({
+      ...d,
+      isChecked: false,
+    }));
+
+  state.data = data;
+};
+
+const rejected = (state: any, action: any) => {
+  state.loading = false;
+  state.error = action.error.message || "Failed to fetch posts";
+};
+
 const documentsSlice = createSlice({
   name: "documentsApi",
   initialState,
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchDocuments.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(fetchDocuments.fulfilled, (state, action: any) => {
-        state.loading = false;
-
-        const data: FetchDocumentsResponse = action.payload.data;
-
-        data.KnowledgeAssistantInformationFrontend =
-          data.KnowledgeAssistantInformationFrontend.map((d: DocumentData) => ({
-            ...d,
-            isChecked: false,
-          }));
-
-        state.data = data;
-      })
-      .addCase(fetchDocuments.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message || "Failed to fetch posts";
-      });
+      .addCase(fetchDocuments.pending, pending)
+      .addCase(fetchDocuments.fulfilled, fulfilled)
+      .addCase(fetchDocuments.rejected, rejected)
+      .addCase(sendDocumentsToBackend.pending, pending)
+      .addCase(sendDocumentsToBackend.fulfilled, fulfilled)
+      .addCase(sendDocumentsToBackend.rejected, rejected);
   },
 });
 

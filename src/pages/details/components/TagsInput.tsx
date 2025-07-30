@@ -2,19 +2,25 @@ import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import Checkbox from "../../../common/Checkbox";
 import { RootState } from "../../../redux/store/app.redux.store";
+import { DocumentTag } from "../../../models/DocumentTag";
 
 interface TagsInputProps {
+  newTagsToCreate: DocumentTag[];
   selectedTags: string[];
   setSelectedTags: Dispatch<SetStateAction<string[]>>;
 }
 
-const TagsInput = ({ selectedTags, setSelectedTags }: TagsInputProps) => {
+const TagsInput = ({
+  newTagsToCreate,
+  selectedTags,
+  setSelectedTags,
+}: TagsInputProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const documentsData = useSelector((state: RootState) => state.documentsApi);
 
   const tags = documentsData.data?.TagsReferenceDataFrontend ?? [];
-  const documentTags = tags.map((t) => t.name).sort();
+  const documentTags = [...tags, ...newTagsToCreate].map((t) => t.name).sort();
 
   const [showSelectTagsModal, setShowSelectTagsModal] = useState(false);
 
@@ -45,7 +51,7 @@ const TagsInput = ({ selectedTags, setSelectedTags }: TagsInputProps) => {
           {"Select tags"}
         </div>
         <div className="flex flex-col px-2 md:flex-row">
-          {documentTags.filter((tag) => selectedTags.includes(tag)).join(", ")}
+          {selectedTags.join(", ")}
         </div>
       </div>
 

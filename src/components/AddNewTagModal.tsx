@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { IoMdClose as CloseIcon } from "react-icons/io";
 import Button from "../common/Button";
 import { DocumentTag } from "../models/DocumentTag";
-import { useDispatch } from "react-redux";
-import { addNewTag } from "../redux/slices/tagsSlice";
+import { useSelector } from "react-redux";
+import { RootState } from "../redux/store/app.redux.store";
 
 const NAME_MAX_LENGTH = 50;
 const DESC_MAX_LENGTH = 250;
@@ -19,18 +19,24 @@ interface AddNewTagModalProps {
 }
 
 const AddNewTagModal = ({ saveNewTag, onClose }: AddNewTagModalProps) => {
-  const dispatch = useDispatch();
+  const documentsApi = useSelector((state: RootState) => state.documentsApi);
+
+  const inputNameRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
 
+  const [error, setError] = useState("");
+
   const enabledBtn = name.length > 0 && description.length > 0;
 
   const onNameChange = (event: any) => {
+    setError("");
     setName(event.target.value);
   };
 
   const onDescriptionChange = (event: any) => {
+    setError("");
     setDescription(event.target.value);
   };
 
@@ -41,13 +47,22 @@ const AddNewTagModal = ({ saveNewTag, onClose }: AddNewTagModalProps) => {
     };
 
     // Create new Tag
-    dispatch(addNewTag(newTag));
+    const existingTags: string[] =
+      documentsApi.data?.TagsReferenceDataFrontend.map((t) => t.name) ?? [];
+
+    if (existingTags?.includes(newTag.name)) {
+      inputNameRef.current?.focus();
+      setError("This tag already exists!");
+      return;
+    }
 
     // Associate this tag to the current Document
     saveNewTag(newTag);
 
     onClose();
   };
+
+  const nameInputClassname = `my-2 h-10 w-full rounded-xl border border-[#DCDCDC] p-2 focus:outline-none focus:ring-1 focus:ring-[${error ? "#DC2626" : "#298F6D"}]`;
 
   return (
     <div
@@ -63,7 +78,8 @@ const AddNewTagModal = ({ saveNewTag, onClose }: AddNewTagModalProps) => {
         <div className="mt-4">
           <p className="text-xl font-normal">Name</p>
           <input
-            className="my-2 h-10 w-full rounded-xl border border-[#DCDCDC] p-2 focus:outline-none focus:ring-1 focus:ring-[#298F6D]"
+            ref={inputNameRef}
+            className={nameInputClassname}
             type="text"
             maxLength={NAME_MAX_LENGTH}
             onChange={onNameChange}
@@ -90,7 +106,8 @@ const AddNewTagModal = ({ saveNewTag, onClose }: AddNewTagModalProps) => {
           </div>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-between">
+          <div className="text-red-600">{error}</div>
           <Button
             className={enabledBtn ? enabledClassName : disabledClassName}
             onClick={onAddClick}

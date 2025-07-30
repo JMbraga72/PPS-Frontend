@@ -14,7 +14,6 @@ export const fetchDocuments = createAsyncThunk(
       const response: FetchDocumentsResponse = await axios.post(url, body, {
         headers: {
           "Content-Type": "multipart/form-data",
-          "Access-Control-Allow-Origin": "*",
         },
       });
 
