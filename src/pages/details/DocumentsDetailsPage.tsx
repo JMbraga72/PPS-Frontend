@@ -4,9 +4,7 @@ import { useNavigate } from "react-router-dom";
 import DocumentEditTable from "./components/DocumentEditTable";
 import CancelButton from "../../components/buttons/CancelButton";
 import ApproveButton from "../../components/buttons/ApproveButton";
-import SaveButton from "../../components/buttons/SaveButton";
 import DocumentData from "../../models/DocumentData";
-import { updateDocument } from "../../redux/slices/documentsSlice";
 import areTagsEqual from "./helpers/areTagsEqual";
 import {
   APPROVED_DOCUMENT,
@@ -43,7 +41,12 @@ const DocumentsDetailsPage = () => {
     }),
   );
 
+  const allTags: string[] = (
+    documentsApi.data?.TagsReferenceDataFrontend ?? []
+  ).map((t) => t.name);
+
   const documentSearchQuery = query.get("documentName");
+  const version = query.get("version") ?? "0";
 
   const documentName = documentSearchQuery?.replace("@", "#");
 
@@ -53,14 +56,17 @@ const DocumentsDetailsPage = () => {
   );
 
   const documentToEdit: DocumentData | undefined = allDocuments?.find(
-    (d) => d.document_name === documentName,
+    (d) => d.document_name === documentName && d.version === +version,
   );
+
+  const tags: string[] = documentToEdit?.tags ?? [];
+  const defaultTags = tags.filter((t) => allTags.includes(t));
 
   const isApproved: boolean =
     documentToEdit !== undefined && documentToEdit.status === APPROVED_DOCUMENT;
 
   const [newTagsToCreate, setNewTagsToCreate] = useState<DocumentTag[]>([]);
-  const [selectedTags, setSelectedTags] = useState(documentToEdit?.tags ?? []);
+  const [selectedTags, setSelectedTags] = useState(defaultTags);
 
   const [enabledSave, setEnabledSave] = useState(false);
 
@@ -75,6 +81,37 @@ const DocumentsDetailsPage = () => {
   const [showSaveConfirmModal, setSaveShowConfirmModal] = useState(false);
   const [showApproveConfirmModal, setShowApproveConfirmModal] = useState(false);
 
+  const saveDocument = (document: DocumentData) => {
+    // Update document version to +1
+    // Call save document
+    const updatedDocument: DocumentData = {
+      ...document,
+      version: document.version + 1,
+      tags: selectedTags,
+    };
+
+    const preparedBody = getPreparedMessageBody(
+      documentsApi,
+      setupApi,
+      clientConfig,
+      accounts[0],
+    );
+
+    if (!preparedBody) {
+      return;
+    }
+
+    // Api call: Save New Tags and Save Document
+    const body = {
+      ...preparedBody.body,
+      TagsReferenceDataFrontend:
+        newTagsToCreate.length > 0 ? [...newTagsToCreate] : undefined,
+      KnowledgeAssistantInformationFrontend: [updatedDocument],
+    };
+
+    dispatch(sendDocumentsToBackend({ url: preparedBody.url, body }));
+  };
+
   const onBackClick = () => {
     navigate(-1);
   };
@@ -88,7 +125,7 @@ const DocumentsDetailsPage = () => {
   };
 
   const onApproveConfirmClick = () => {
-    if (!documentToEdit) {
+    if (!documentToEdit || accounts.length === 0) {
       return;
     }
 
@@ -97,9 +134,7 @@ const DocumentsDetailsPage = () => {
       status: APPROVED_DOCUMENT,
     };
 
-    dispatch(updateDocument(updatedDocument));
-
-    toast.success(DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE);
+    saveDocument(updatedDocument);
   };
 
   const onSaveClick = () => {
@@ -124,26 +159,7 @@ const DocumentsDetailsPage = () => {
       status: NOT_APPROVED_DOCUMENT,
     };
 
-    const preparedBody = getPreparedMessageBody(
-      documentsApi,
-      setupApi,
-      clientConfig,
-      accounts[0],
-    );
-
-    if (!preparedBody) {
-      return;
-    }
-
-    // Api call: Save New Tags and Save Document
-    const body = {
-      ...preparedBody.body,
-      TagsReferenceDataFrontend:
-        newTagsToCreate.length > 0 ? [...newTagsToCreate] : undefined,
-      KnowledgeAssistantInformationFrontend: [updatedDocument],
-    };
-
-    dispatch(sendDocumentsToBackend({ url: preparedBody.url, body }));
+    saveDocument(updatedDocument);
   };
 
   useEffect(() => {
@@ -182,12 +198,15 @@ const DocumentsDetailsPage = () => {
             {documentsApi.loading && (
               <CircularProgress className="m-1" color="success" />
             )}
-            {!documentsApi.loading && (
-              <SaveButton enabled={enabledSave} onClick={onSaveClick} />
-            )}
 
-            {isApproved && <ApprovedButton />}
-            {!isApproved && <ApproveButton onClick={onApproveClick} />}
+            {/*!documentsApi.loading && (
+              <SaveButton enabled={enabledSave} onClick={onSaveClick} />
+            ) */}
+
+            {!documentsApi.loading && isApproved && <ApprovedButton />}
+            {!documentsApi.loading && !isApproved && (
+              <ApproveButton onClick={onApproveClick} />
+            )}
           </div>
 
           {showSaveConfirmModal && (

@@ -43,7 +43,9 @@ const TableRow = ({ data, setData }: TableRowProps) => {
   };
 
   const onEditButtonClick = () => {
-    navigate(`/documents?documentName=${documentName.replace("#", "@")}`);
+    navigate(
+      `/documents?documentName=${documentName.replace("#", "@")}&version=${version}`,
+    );
   };
 
   const hideModal = () => {
@@ -72,7 +74,6 @@ const TableRow = ({ data, setData }: TableRowProps) => {
       </td>
       <td className="text-left text-xs sm:text-sm">{documentName}</td>
       <td className="text-xs sm:text-sm">{version}</td>
-      <td className="text-xs sm:text-sm">{"-"}</td>
       <td className="text-xs sm:text-sm">{topic}</td>
       <td className="text-xs sm:text-sm">{summary}</td>
       <td className="text-xs sm:text-sm">{tags.join(", ")}</td>

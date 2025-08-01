@@ -60,12 +60,6 @@ const DocumentEditTable = ({
                 <td className="px-4">{document.version}</td>
               </tr>
               <tr className="border-b border-t border-[#DCDCDC]">
-                <td className="w-[20%] bg-black px-4 py-2 text-white">
-                  Transcript
-                </td>
-                <td className="px-4">{"-"}</td>
-              </tr>
-              <tr className="border-b border-t border-[#DCDCDC]">
                 <td className="w-[20%] bg-black px-4 py-2 text-white">Topic</td>
                 <td className="px-4">{document.topic}</td>
               </tr>

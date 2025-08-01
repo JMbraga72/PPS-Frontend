@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import Button from "../../common/Button";
 import { updateAllDocuments } from "../../redux/slices/documentsSlice";
 import { DocumentFilters } from "../../models/DocumentFilters";
@@ -10,7 +11,6 @@ import {
   APPROVED_DOCUMENT,
   NOT_APPROVED_DOCUMENT,
 } from "../../models/DocumentApprove";
-import { toast } from "react-toastify";
 import {
   ALL_DOCUMENTS_HAVE_BEEN_APPROVED_SUCCESS_MESSAGE,
   DOCUMENT_ALREADY_BEEN_APPROVED_WARN_MESSAGE,
@@ -24,6 +24,7 @@ import { useMsal } from "@azure/msal-react";
 import { getFormattedTimestamp } from "./helpers/document-page-helper-functions";
 import { requestSetupApi } from "../../redux/api/requestSetupApi";
 import { Plugin } from "../../redux/models/SetupApiResponse";
+import DocumentData from "../../models/DocumentData";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -49,10 +50,18 @@ const DocumentsPage = () => {
   );
 
   const [showModal, setShowModal] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const [currentFilter, setCurrentFilter] = useState(options[0]);
 
-  const documents = documentsState.data?.KnowledgeAssistantInformationFrontend;
+  const knowledgeAssistantInfo =
+    documentsState.data?.KnowledgeAssistantInformationFrontend ?? [];
+
+  const documents = [...knowledgeAssistantInfo].sort(
+    (a: DocumentData, b: DocumentData) => {
+      return b.version - a.version;
+    },
+  );
 
   const requestForSetupApi = () => {
     const setupApiUrl = clientConfig.data.setupApi ?? "";
@@ -95,7 +104,7 @@ const DocumentsPage = () => {
       !clientConfig.data?.messageApi ||
       !pluginList ||
       pluginList.length === 0 ||
-      documents
+      documents.length > 0
     ) {
       return;
     }
@@ -111,6 +120,10 @@ const DocumentsPage = () => {
 
     requestForSetupApi();
   }, [dispatch, clientConfig]);
+
+  useEffect(() => {
+    setLoading(setupApi.loading || documentsState.loading);
+  }, [setupApi.loading, documentsState.loading]);
 
   const onApproveClick = () => {
     setShowModal(true);
@@ -184,12 +197,15 @@ const DocumentsPage = () => {
         </div>
       </div>
 
-      {documentsState.loading ||
-        (setupApi.loading && (
-          <div className="m-8 flex justify-center">
-            <CircularProgress color="success" />
-          </div>
-        ))}
+      {loading && (
+        <div className="m-8 flex justify-center">
+          <CircularProgress color="success" />
+        </div>
+      )}
+
+      {!loading && documents && (
+        <DocumentTable documents={documents} currentFilter={currentFilter} />
+      )}
 
       {documentsState.error ||
         (setupApi.error && (
@@ -197,10 +213,6 @@ const DocumentsPage = () => {
             The MI Expert is currently offline. We will be back online soon.
           </div>
         ))}
-
-      {!documentsState.loading && documents && (
-        <DocumentTable documents={documents} currentFilter={currentFilter} />
-      )}
 
       {showModal && (
         <ApproveAllDocumentsModal
