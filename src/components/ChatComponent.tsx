@@ -58,7 +58,7 @@ function ChatComponent({
 }: ChatComponentProps) {
   const { accounts } = useMsal();
 
-  console.log(accounts);
+  console.log("Accounts", accounts);
 
   const [inputText, setInputText] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -274,7 +274,6 @@ function ChatComponent({
   const synthesizeTextToAudio = (text: string): Promise<string> => {
     return new Promise((resolve, reject) => {
       try {
-        console.log("Beggining sythesization");
         // Create speech configuration with your subscription key and region.
         const speechConfig = sdk.SpeechConfig.fromEndpoint(
           new URL(speechEndpoint),
@@ -385,17 +384,7 @@ function ChatComponent({
     const lastMessage = debouncedMessages[debouncedMessages.length - 1];
 
     console.log("🔍 lastMessage:", lastMessage);
-    console.log("lastMessage.sender === 'bot':", lastMessage.sender === "bot");
-    console.log(
-      "lastMessage.text.trim() !== '':",
-      lastMessage.text?.trim() !== ""
-    );
-    console.log("lastMessage.id !== undefined:", lastMessage.id !== undefined);
-    console.log(
-      "lastPlayedMessageRef.current !== lastMessage.id:",
-      lastPlayedMessageRef.current !== lastMessage.id
-    );
-    console.log("!isPlayingRef.current:", !isPlayingRef.current);
+
     // // Ensure the bot message is new & no duplicate playback
     // if (
     //     lastMessage.sender === "bot" &&
@@ -530,8 +519,6 @@ function ChatComponent({
             ...features,
           });
         }
-
-        console.log("Language Data:", data);
       } catch (error) {
         console.error("Error fetching button states:", error);
       } finally {
