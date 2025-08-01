@@ -14,8 +14,8 @@ const getFilteredDocuments = (
   }
 
   return currentFilter === DocumentFilters.APPROVED
-    ? documents.filter((d) => d.isApproved === APPROVED_DOCUMENT)
-    : documents.filter((d) => d.isApproved === NOT_APPROVED_DOCUMENT);
+    ? documents.filter((d) => d.status === APPROVED_DOCUMENT)
+    : documents.filter((d) => d.status === NOT_APPROVED_DOCUMENT || !d.status);
 };
 
 const getFormattedTimestamp = () => {

@@ -126,7 +126,7 @@ const DocumentsPage = () => {
     }
 
     const anyDocumentToApprove = documents.some(
-      (d) => d.isChecked && d.isApproved === NOT_APPROVED_DOCUMENT,
+      (d) => d.isChecked && d.status === NOT_APPROVED_DOCUMENT,
     );
 
     if (!anyDocumentToApprove) {

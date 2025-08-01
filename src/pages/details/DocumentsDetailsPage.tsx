@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import DocumentEditTable from "./components/DocumentEditTable";
 import CancelButton from "../../components/buttons/CancelButton";
 import ApproveButton from "../../components/buttons/ApproveButton";
@@ -18,16 +18,30 @@ import ApprovedButton from "../../components/buttons/ApprovedButton";
 import { toast } from "react-toastify";
 import {
   DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE,
+  ERROR_TRYING_TO_SAVE_DOCUMENT,
   SAVE_SUCCESS_MESSAGE,
 } from "../../messages/toast-messages";
-import { useQuery } from "../../hooks";
+import { useAppDispatch, useQuery } from "../../hooks";
 import { RootState } from "../../redux/store/app.redux.store";
+import { DocumentTag } from "../../models/DocumentTag";
+import { useMsal } from "@azure/msal-react";
+import { sendDocumentsToBackend } from "../../redux/api/sendDocumentsToBackend";
+import { getPreparedMessageBody } from "../../helpers";
+import CircularProgress from "@mui/material/CircularProgress";
 
 const DocumentsDetailsPage = () => {
-  const dispatch = useDispatch();
-
+  const { accounts } = useMsal();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const query = useQuery();
+
+  const { documentsApi, clientConfig, setupApi } = useSelector(
+    (state: RootState) => ({
+      documentsApi: state.documentsApi,
+      setupApi: state.setupApi,
+      clientConfig: state.clientConfig,
+    }),
+  );
 
   const documentSearchQuery = query.get("documentName");
 
@@ -43,9 +57,9 @@ const DocumentsDetailsPage = () => {
   );
 
   const isApproved: boolean =
-    documentToEdit !== undefined &&
-    documentToEdit.isApproved === APPROVED_DOCUMENT;
+    documentToEdit !== undefined && documentToEdit.status === APPROVED_DOCUMENT;
 
+  const [newTagsToCreate, setNewTagsToCreate] = useState<DocumentTag[]>([]);
   const [selectedTags, setSelectedTags] = useState(documentToEdit?.tags ?? []);
 
   const [enabledSave, setEnabledSave] = useState(false);
@@ -80,7 +94,7 @@ const DocumentsDetailsPage = () => {
 
     const updatedDocument: DocumentData = {
       ...documentToEdit,
-      isApproved: APPROVED_DOCUMENT,
+      status: APPROVED_DOCUMENT,
     };
 
     dispatch(updateDocument(updatedDocument));
@@ -97,25 +111,56 @@ const DocumentsDetailsPage = () => {
   };
 
   const onSaveModalConfirmClick = () => {
-    if (!documentToEdit) {
+    if (!documentToEdit || accounts.length === 0) {
       return;
     }
 
     // Update document version to +1
     // Call save document
-    const versionNumber: number = +documentToEdit.version;
-
     const updatedDocument: DocumentData = {
       ...documentToEdit,
-      version: versionNumber,
+      version: documentToEdit.version + 1,
       tags: selectedTags,
-      isApproved: NOT_APPROVED_DOCUMENT,
+      status: NOT_APPROVED_DOCUMENT,
     };
 
-    dispatch(updateDocument(updatedDocument));
+    const preparedBody = getPreparedMessageBody(
+      documentsApi,
+      setupApi,
+      clientConfig,
+      accounts[0],
+    );
 
-    toast.success(SAVE_SUCCESS_MESSAGE);
+    if (!preparedBody) {
+      return;
+    }
+
+    // Api call: Save New Tags and Save Document
+    const body = {
+      ...preparedBody.body,
+      TagsReferenceDataFrontend:
+        newTagsToCreate.length > 0 ? [...newTagsToCreate] : undefined,
+      KnowledgeAssistantInformationFrontend: [updatedDocument],
+    };
+
+    dispatch(sendDocumentsToBackend({ url: preparedBody.url, body }));
   };
+
+  useEffect(() => {
+    const { loading, error } = documentsApi;
+
+    if (loading || !enabledSave) {
+      return;
+    }
+
+    if (!loading && !error) {
+      toast.success(SAVE_SUCCESS_MESSAGE);
+    }
+
+    if (!loading && error) {
+      toast.error(ERROR_TRYING_TO_SAVE_DOCUMENT);
+    }
+  }, [documentsApi.loading, documentsApi.error]);
 
   return (
     <>
@@ -125,14 +170,21 @@ const DocumentsDetailsPage = () => {
         <>
           <DocumentEditTable
             document={documentToEdit}
+            newTagsToCreate={newTagsToCreate}
+            setNewTagsToCreate={setNewTagsToCreate}
             selectedTags={selectedTags}
             setSelectedTags={setSelectedTags}
           />
 
-          <div className="mt-4 flex justify-end gap-4">
+          <div className="my-1 mt-4 flex justify-end gap-4">
             <CancelButton onClick={onBackClick} />
 
-            <SaveButton enabled={enabledSave} onClick={onSaveClick} />
+            {documentsApi.loading && (
+              <CircularProgress className="m-1" color="success" />
+            )}
+            {!documentsApi.loading && (
+              <SaveButton enabled={enabledSave} onClick={onSaveClick} />
+            )}
 
             {isApproved && <ApprovedButton />}
             {!isApproved && <ApproveButton onClick={onApproveClick} />}

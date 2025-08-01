@@ -4,7 +4,7 @@ import { FetchDocumentsResponse } from "../models/FetchDocumentsResponse";
 import DocumentData from "../../models/DocumentData";
 import { sendDocumentsToBackend } from "../api/sendDocumentsToBackend";
 
-interface DocumentsSliceState {
+export interface DocumentsSliceState {
   data: FetchDocumentsResponse | null;
   loading: boolean;
   error: any | null;

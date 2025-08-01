@@ -36,7 +36,7 @@ const TableRow = ({ data, setData }: TableRowProps) => {
       ? summarization
       : summarization.substring(0, 100) + "...";
 
-  const isApproved: boolean = data.isApproved === APPROVED_DOCUMENT;
+  const isApproved: boolean = data.status === APPROVED_DOCUMENT;
 
   const onCheckedChange = () => {
     setData({ ...data, isChecked: !isChecked });
@@ -57,7 +57,7 @@ const TableRow = ({ data, setData }: TableRowProps) => {
   const onConfirmClick = () => {
     const newDocument: DocumentData = {
       ...data,
-      isApproved: APPROVED_DOCUMENT,
+      status: APPROVED_DOCUMENT,
     };
 
     dispatch(updateDocument(newDocument));

@@ -14,7 +14,6 @@ interface DocumentData {
   processed: string;
   tags: string[];
   timestamp: string;
-  isApproved: number;
   isChecked: boolean;
 }
 
