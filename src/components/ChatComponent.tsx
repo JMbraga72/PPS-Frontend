@@ -26,8 +26,8 @@ import FeedbackComponent from "./FeedbackComponent";
 import { BACKEND_URL } from "../constants";
 import { useMsal } from "@azure/msal-react";
 
-interface Message {
-  id: string; // ID da Mensagem
+export interface Message {
+  messageId: string; // ID da Mensagem
   text: string;
   files: File[];
   images: string[];
@@ -124,7 +124,8 @@ function ChatComponent({
         timeout: 10000000,
       });
 
-      const apiResponse = response.data["user_output"];
+      const messageId = response.data["message_id"];
+      const userOutput = response.data["user_output"];
 
       setSessionId(response.data.id);
 
@@ -134,8 +135,8 @@ function ChatComponent({
         setMessages((prevMessages) => [
           ...prevMessages,
           {
-            id: messageId,
-            text: apiResponse,
+            messageId: messageId,
+            text: userOutput,
             language: selectedLanguage,
             files: [],
             images: [],
@@ -157,7 +158,6 @@ function ChatComponent({
 
         // No need to resolve a promise here as we're no longer using a promise for typing effect.
       };
-      const messageId = new Date().getTime().toString();
 
       setInputEnable(false); // Disable input while the message is being processed.
       displayMessage(); // Call to display the message without typing effect.
@@ -246,7 +246,7 @@ function ChatComponent({
     setMessages((prevMessages) => [
       ...prevMessages,
       {
-        id: "",
+        messageId: "",
         text: inputText,
         files: uploadedFiles,
         images: imagePreviews,
@@ -763,7 +763,7 @@ function ChatComponent({
         )}
 
         {/* Display non-websocket messages */}
-        {messages.map((message, index) =>
+        {messages.map((message: Message, index: number) =>
           message.sender !== "websocket" ? (
             <div
               key={index}
@@ -820,12 +820,15 @@ function ChatComponent({
                 {message.text &&
                   !(index === messages.length - 1 && !inputEnable) && (
                     <div
-                      key={message.id}
+                      key={message.messageId}
                       className={`flex ${message.sender === "user" ? "hidden" : "justify-start"}`}
                     >
                       {/* Feedback buttons */}
                       {featuresStates.enableFeedback && (
-                        <FeedbackComponent messageId={message.id ?? ""} />
+                        <FeedbackComponent
+                          sessionId={sessionId}
+                          message={message}
+                        />
                       )}
                       {/* Play audio button */}
                       {featuresStates.enableAudio && (
@@ -834,14 +837,17 @@ function ChatComponent({
                             onClick={() => {
                               console.log(
                                 "🎵 Play/Pause - message.id onClick:",
-                                message.id
+                                message.messageId
                               );
-                              playChatbotResponse(message.text, message.id!);
+                              playChatbotResponse(
+                                message.text,
+                                message.messageId!
+                              );
                             }}
                             className="flex items-center justify-center rounded-full w-5 h-5 mb-2 
                                     bg-black dark:bg-white text-neutral-200 dark:text-neutral-900 hover:bg-neutral-700 dark:hover:bg-neutral-300"
                           >
-                            {playingMessageId === message.id ? (
+                            {playingMessageId === message.messageId ? (
                               <FaPause className="w-[10px] h-[10px] ml-[1px]" />
                             ) : (
                               <FaPlay className="w-[10px] h-[10px] ml-[1px]" />

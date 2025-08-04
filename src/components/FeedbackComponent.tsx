@@ -8,21 +8,33 @@ import {
 } from "react-icons/ai";
 import { MsgFeedbackRequest } from "../models/requests/MsgFeedbackRequest";
 import { BACKEND_URL } from "../constants";
+import { Message } from "./ChatComponent";
+import { useMsal } from "@azure/msal-react";
 
 interface FeedbackComponentProps {
-  messageId: string;
+  sessionId: string;
+  message: Message;
 }
 
-const FeedbackComponent = ({ messageId }: FeedbackComponentProps) => {
+const FeedbackComponent = ({ sessionId, message }: FeedbackComponentProps) => {
   const [messageFeedback, setMessageFeedback] = useState<MessageFeedback>({});
+
+  const { messageId, orch_config_id, orch_config_key } = message;
 
   const sendFeedbackToBackend = async (
     messageId: string,
     feedback: Feedback | null
   ) => {
+    if (!orch_config_id || !orch_config_key) {
+      return;
+    }
+
     const body: MsgFeedbackRequest = {
-      messageId,
+      session_id: sessionId,
       feedback,
+      message_id: messageId,
+      orch_config_id,
+      orch_config_key,
     };
 
     try {
