@@ -57,6 +57,9 @@ const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
               <th className="px-1 py-2 text-sm md:px-2 md:text-base">
                 Version
               </th>
+              <th className="px-1 py-2 text-sm md:px-2 md:text-base">
+                Raw Data
+              </th>
               <th className="px-1 py-2 text-sm md:px-2 md:text-base">Topic</th>
               <th className="px-1 py-2 text-sm md:px-2 md:text-base">
                 Summary

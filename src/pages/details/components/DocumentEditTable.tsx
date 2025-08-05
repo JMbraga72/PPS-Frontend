@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { Dispatch, SetStateAction, useState } from "react";
 import { IoMdAdd as AddIcon } from "react-icons/io";
 import DocumentData from "../../../models/DocumentData";
 import AddNewTagModal from "../../../components/AddNewTagModal";
@@ -58,6 +58,12 @@ const DocumentEditTable = ({
                   Version
                 </td>
                 <td className="px-4">{document.version}</td>
+              </tr>
+              <tr className="border-b border-t border-[#DCDCDC]">
+                <td className="w-[20%] bg-black px-4 py-2 text-white">
+                  Raw Data
+                </td>
+                <td className="px-4">{document.document_information}</td>
               </tr>
               <tr className="border-b border-t border-[#DCDCDC]">
                 <td className="w-[20%] bg-black px-4 py-2 text-white">Topic</td>

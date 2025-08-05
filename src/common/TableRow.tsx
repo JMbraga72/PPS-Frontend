@@ -25,6 +25,7 @@ const TableRow = ({ data, setData }: TableRowProps) => {
   const {
     isChecked,
     document_name: documentName,
+    document_information: documentInformation,
     version,
     topic,
     summarization,
@@ -35,6 +36,11 @@ const TableRow = ({ data, setData }: TableRowProps) => {
     summarization.length <= 100
       ? summarization
       : summarization.substring(0, 100) + "...";
+
+  const docInfo =
+    documentInformation.length <= 100
+      ? documentInformation
+      : documentInformation.substring(0, 100) + "...";
 
   const isApproved: boolean = data.status === APPROVED_DOCUMENT;
 
@@ -74,6 +80,7 @@ const TableRow = ({ data, setData }: TableRowProps) => {
       </td>
       <td className="text-left text-xs sm:text-sm">{documentName}</td>
       <td className="text-xs sm:text-sm">{version}</td>
+      <td className="text-xs sm:text-sm">{docInfo}</td>
       <td className="text-xs sm:text-sm">{topic}</td>
       <td className="text-xs sm:text-sm">{summary}</td>
       <td className="text-xs sm:text-sm">{tags.join(", ")}</td>
