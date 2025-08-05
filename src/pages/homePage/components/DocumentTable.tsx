@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
 import { DocumentFilters } from "../../../models/DocumentFilters";
-import {
-  updateAllDocuments,
-  updateDocument,
-} from "../../../redux/slices/documentsSlice";
 import { getFilteredDocuments } from "../helpers/document-page-helper-functions";
 import DocumentData from "../../../models/DocumentData";
 import Checkbox from "../../../common/Checkbox";
 import TableRow from "../../../common/TableRow";
+import { useAppDispatch } from "../../../hooks";
+import {
+  updateDocument,
+  updateDocuments,
+} from "../../../redux/slices/documentsApiSlice";
 
 interface DocumentTableProps {
   documents: DocumentData[];
@@ -18,7 +18,7 @@ interface DocumentTableProps {
 const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
   const filteredDocuments = getFilteredDocuments(documents, currentFilter);
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const [globalChecked, setGlobalChecked] = useState(false);
 
@@ -36,7 +36,7 @@ const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
       isChecked: globalChecked,
     }));
 
-    dispatch(updateAllDocuments(updatedDocs));
+    dispatch(updateDocuments(updatedDocs));
   }, [globalChecked]);
 
   return (
@@ -69,7 +69,7 @@ const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
           <tbody>
             {filteredDocuments.map((document: DocumentData) => (
               <TableRow
-                key={document.document_name}
+                key={`key-${document.document_name}-${document.version}`}
                 data={document}
                 setData={onDataChange}
               />

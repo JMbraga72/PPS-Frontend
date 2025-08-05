@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import Button from "../../common/Button";
-import { updateAllDocuments } from "../../redux/slices/documentsSlice";
 import { DocumentFilters } from "../../models/DocumentFilters";
 import TableFilters from "./components/TableFilters";
 import DocumentTable from "./components/DocumentTable";
@@ -25,6 +24,7 @@ import { getFormattedTimestamp } from "./helpers/document-page-helper-functions"
 import { requestSetupApi } from "../../redux/api/requestSetupApi";
 import { Plugin } from "../../redux/models/SetupApiResponse";
 import DocumentData from "../../models/DocumentData";
+import { updateDocuments } from "../../redux/slices/documentsApiSlice";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -155,7 +155,7 @@ const DocumentsPage = () => {
       return d;
     });
 
-    dispatch(updateAllDocuments(docs));
+    dispatch(updateDocuments(docs));
 
     toast.success(ALL_DOCUMENTS_HAVE_BEEN_APPROVED_SUCCESS_MESSAGE);
   };

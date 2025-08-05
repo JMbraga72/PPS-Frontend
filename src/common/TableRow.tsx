@@ -5,12 +5,12 @@ import Checkbox from "./Checkbox";
 import DocumentData from "../models/DocumentData";
 import EditButton from "../components/buttons/EditButton";
 import { APPROVED_DOCUMENT } from "../models/DocumentApprove";
-import { updateDocument } from "../redux/slices/documentsSlice";
 import ApproveButton from "../components/buttons/ApproveButton";
 import ApprovedButton from "../components/buttons/ApprovedButton";
 import ApproveDocumentModal from "../components/modal/ApproveDocumentModal";
 import { toast } from "react-toastify";
 import { DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE } from "../messages/toast-messages";
+import { updateDocument } from "../redux/slices/documentsApiSlice";
 
 interface TableRowProps {
   data: DocumentData;

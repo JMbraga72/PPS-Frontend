@@ -1,5 +1,4 @@
 import { configureStore } from "@reduxjs/toolkit";
-import documentsReducer from "../slices/documentsSlice";
 import tagsReducer from "../slices/tagsSlice";
 import documentsApiReducer from "../slices/documentsApiSlice";
 import clientConfigReducer from "../slices/clientConfigSlice";
@@ -10,7 +9,6 @@ export const appStore = configureStore({
     setupApi: setupApiReducer,
     documentsApi: documentsApiReducer,
     clientConfig: clientConfigReducer,
-    documents: documentsReducer,
     tags: tagsReducer,
   },
 });
