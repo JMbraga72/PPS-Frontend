@@ -1,6 +1,6 @@
 import { getFormattedTimestamp } from "./pages/homePage/helpers/document-page-helper-functions";
 import { MessageBody } from "./models/MessageBody";
-import { DocumentsSliceState } from "./redux/slices/documentsApiSlice";
+import { DocumentsSliceState } from "./redux/slices/documentsSlice";
 import { SetupApiState } from "./redux/slices/setupApiSlice";
 import { ClientConfigState } from "./redux/slices/clientConfigSlice";
 import { AccountInfo } from "@azure/msal-browser";

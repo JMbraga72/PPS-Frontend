@@ -1,11 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { requestSetupApi } from "../api/requestSetupApi";
 import { SetupApiResponse } from "../models/SetupApiResponse";
+import { ERROR_MESSAGE } from "../../messages/error-message";
 
 export interface SetupApiState {
   data: SetupApiResponse | null;
   loading: boolean;
-  error: any;
+  error: string | null;
 }
 
 const initialState: SetupApiState = {
@@ -28,9 +29,9 @@ const setupApiSlice = createSlice({
         state.loading = false;
         state.data = action.payload;
       })
-      .addCase(requestSetupApi.rejected, (state, action) => {
+      .addCase(requestSetupApi.rejected, (state) => {
         state.loading = false;
-        state.error = action.error.message || "Failed to fetch posts";
+        state.error = ERROR_MESSAGE;
       });
   },
 });

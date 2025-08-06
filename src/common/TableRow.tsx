@@ -10,7 +10,7 @@ import ApprovedButton from "../components/buttons/ApprovedButton";
 import ApproveDocumentModal from "../components/modal/ApproveDocumentModal";
 import { toast } from "react-toastify";
 import { DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE } from "../messages/toast-messages";
-import { updateDocument } from "../redux/slices/documentsApiSlice";
+import { updateDocument } from "../redux/slices/documentsSlice";
 
 interface TableRowProps {
   data: DocumentData;

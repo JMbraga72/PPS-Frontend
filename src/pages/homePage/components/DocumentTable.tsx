@@ -8,7 +8,7 @@ import { useAppDispatch } from "../../../hooks";
 import {
   updateDocument,
   updateDocuments,
-} from "../../../redux/slices/documentsApiSlice";
+} from "../../../redux/slices/documentsSlice";
 
 interface DocumentTableProps {
   documents: DocumentData[];

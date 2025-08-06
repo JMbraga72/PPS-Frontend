@@ -1,13 +1,13 @@
 import { configureStore } from "@reduxjs/toolkit";
 import tagsReducer from "../slices/tagsSlice";
-import documentsApiReducer from "../slices/documentsApiSlice";
+import documentsReducer from "../slices/documentsSlice";
 import clientConfigReducer from "../slices/clientConfigSlice";
 import setupApiReducer from "../slices/setupApiSlice";
 
 export const appStore = configureStore({
   reducer: {
     setupApi: setupApiReducer,
-    documentsApi: documentsApiReducer,
+    documents: documentsReducer,
     clientConfig: clientConfigReducer,
     tags: tagsReducer,
   },

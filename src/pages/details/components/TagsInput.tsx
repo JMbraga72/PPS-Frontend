@@ -17,7 +17,7 @@ const TagsInput = ({
 }: TagsInputProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const documentsData = useSelector((state: RootState) => state.documentsApi);
+  const documentsData = useSelector((state: RootState) => state.documents);
 
   const tags = documentsData.data?.TagsReferenceDataFrontend ?? [];
   const documentTags = [...tags, ...newTagsToCreate].map((t) => t.name).sort();

@@ -3,11 +3,12 @@ import { fetchDocuments } from "../api/fetchDocuments";
 import { FetchDocumentsResponse } from "../models/FetchDocumentsResponse";
 import DocumentData from "../../models/DocumentData";
 import { sendDocumentsToBackend } from "../api/sendDocumentsToBackend";
+import { ERROR_MESSAGE } from "../../messages/error-message";
 
 export interface DocumentsSliceState {
   data: FetchDocumentsResponse | null;
   loading: boolean;
-  error: any | null;
+  error: string | null;
 }
 
 const initialState: DocumentsSliceState = {
@@ -38,11 +39,11 @@ const fulfilled = (state: any, action: any) => {
 
 const rejected = (state: any, action: any) => {
   state.loading = false;
-  state.error = action.error.message || "Failed to fetch posts";
+  state.error = ERROR_MESSAGE;
 };
 
 const documentsSlice = createSlice({
-  name: "documentsApi",
+  name: "documents",
   initialState,
   reducers: {
     updateDocuments(

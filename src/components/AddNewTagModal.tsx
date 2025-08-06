@@ -19,7 +19,7 @@ interface AddNewTagModalProps {
 }
 
 const AddNewTagModal = ({ saveNewTag, onClose }: AddNewTagModalProps) => {
-  const documentsApi = useSelector((state: RootState) => state.documentsApi);
+  const documentsApi = useSelector((state: RootState) => state.documents);
 
   const inputNameRef = useRef<HTMLInputElement>(null);
 

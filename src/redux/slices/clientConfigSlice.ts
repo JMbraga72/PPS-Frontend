@@ -1,13 +1,16 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { ClientConfigPayload } from "../models/ClientConfigPayload";
 import { fetchClientConfig } from "../api/fetchClientConfig";
+import { ERROR_MESSAGE } from "../../messages/error-message";
 
 export interface ClientConfigState {
   data: any;
+  error: string | null;
 }
 
 const initialState: ClientConfigState = {
   data: null,
+  error: null,
 };
 
 export const clientConfigSlice = createSlice({
@@ -22,7 +25,8 @@ export const clientConfigSlice = createSlice({
       },
     );
     builder.addCase(fetchClientConfig.rejected, (state, _) => {
-      state.data = { error: "Failed to fetch client config " };
+      state.data = null;
+      state.error = ERROR_MESSAGE;
     });
   },
 });

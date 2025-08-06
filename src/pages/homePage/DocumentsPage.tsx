@@ -24,7 +24,7 @@ import { getFormattedTimestamp } from "./helpers/document-page-helper-functions"
 import { requestSetupApi } from "../../redux/api/requestSetupApi";
 import { Plugin } from "../../redux/models/SetupApiResponse";
 import DocumentData from "../../models/DocumentData";
-import { updateDocuments } from "../../redux/slices/documentsApiSlice";
+import { updateDocuments } from "../../redux/slices/documentsSlice";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -43,7 +43,7 @@ const DocumentsPage = () => {
 
   const { documentsState, clientConfig, setupApi } = useSelector(
     (state: RootState) => ({
-      documentsState: state.documentsApi,
+      documentsState: state.documents,
       clientConfig: state.clientConfig,
       setupApi: state.setupApi,
     }),
@@ -58,9 +58,7 @@ const DocumentsPage = () => {
     documentsState.data?.KnowledgeAssistantInformationFrontend ?? [];
 
   const documents = [...knowledgeAssistantInfo].sort(
-    (a: DocumentData, b: DocumentData) => {
-      return b.version - a.version;
-    },
+    (a: DocumentData, b: DocumentData) => b.version - a.version,
   );
 
   const requestForSetupApi = () => {
@@ -175,6 +173,8 @@ const DocumentsPage = () => {
   const enabled: boolean =
     documents !== undefined && documents.some((d) => d.isChecked);
 
+  const hasError = documentsState.error !== null || setupApi.error !== null;
+
   return (
     <div className="flex flex-col">
       <div className="flex justify-between">
@@ -207,12 +207,11 @@ const DocumentsPage = () => {
         <DocumentTable documents={documents} currentFilter={currentFilter} />
       )}
 
-      {documentsState.error ||
-        (setupApi.error && (
-          <div className="mt-2 flex justify-center text-red-700">
-            The MI Expert is currently offline. We will be back online soon.
-          </div>
-        ))}
+      {hasError && (
+        <div className="mt-2 flex justify-center text-red-700">
+          {documentsState.error}
+        </div>
+      )}
 
       {showModal && (
         <ApproveAllDocumentsModal
