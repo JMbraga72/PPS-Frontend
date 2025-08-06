@@ -8,7 +8,7 @@ interface DocumentData {
   expertId: string;
   expert_tags: string;
   document_information: string;
-  status: string;
+  status: number;
   expert_flag: string;
   knowledge_source: string;
   processed: string;

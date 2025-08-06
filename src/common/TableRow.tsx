@@ -30,6 +30,7 @@ const TableRow = ({ data, setData }: TableRowProps) => {
     topic,
     summarization,
     tags,
+    status,
   } = data;
 
   const summary =
@@ -42,7 +43,7 @@ const TableRow = ({ data, setData }: TableRowProps) => {
       ? documentInformation
       : documentInformation.substring(0, 100) + "...";
 
-  const isApproved: boolean = data.status === APPROVED_DOCUMENT;
+  const isApproved: boolean = status === APPROVED_DOCUMENT;
 
   const onCheckedChange = () => {
     setData({ ...data, isChecked: !isChecked });
