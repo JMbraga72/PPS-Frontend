@@ -106,12 +106,12 @@ function AssistenteVirtual() {
       const response = await axios.post(`${BACKEND_URL}/setup_api`, formData);
 
       var plugins = response.data;
-      console.log("Plugins", response);
+
       setPluginRequest(response.data);
+
       if (plugins?.NumberOfPlugins === 1) {
         setActivedPlugin(plugins.PluginList[0]);
         setInputEnable(true);
-        plugins.PluginList[0].PluginType = "chatbot";
         setPluginType(plugins.PluginList[0].PluginType);
         setPluginKeys(plugins.PluginList[0].PluginKeys);
       }
@@ -311,6 +311,7 @@ function AssistenteVirtual() {
                         setActivedPlugin(plugin);
                         setInputEnable(true);
                         setPluginType(plugin.PluginType);
+                        setPluginKeys(plugin.PluginKeys);
                       }}
                       className="h-[70px] w-[calc(50%)] max-w-[300px] flex-shrink-0 rounded-lg border border-[var(--client-color)] p-4 text-center text-sm text-[var(--client-color)] dark:border-[var(--client-color-dark)] dark:text-[var(--client-color-dark)] md:h-[100px] md:w-[calc(30%)] md:text-lg"
                     >
