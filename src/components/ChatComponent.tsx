@@ -62,7 +62,6 @@ function ChatComponent({
   const [messages, setMessages] = useState<Message[]>([]);
   const [isUserAtBottom, setIsUserAtBottom] = useState<boolean>(true);
   const [showWebSockets, setShowWebSockets] = useState<boolean>(true);
-  const [connected, setConnected] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   // const [pluginRequestData, setPluginRequest] = useState<PluginRequest | null>(null);
   // const [activedPlugin, setActivedPlugin] = useState<PluginMeta | null>(null);
@@ -714,9 +713,9 @@ function ChatComponent({
         {featuresStates.displayAgents && (
           <div className="relative mb-4 w-full max-w-[725px] rounded-3xl bg-neutral-100 p-4 text-black dark:bg-neutral-900 dark:text-white">
             {/* Connection Status */}
-            <p className="pointer-events-none absolute left-4 top-4 text-sm">
+            {/* <p className="pointer-events-none absolute left-4 top-4 text-sm">
               {connected ? "Connected ✅" : "Disconnected ❌"}
-            </p>
+            </p> */}
 
             {/* Toggle Button */}
             <button
