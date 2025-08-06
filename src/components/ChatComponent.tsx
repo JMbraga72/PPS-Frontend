@@ -41,7 +41,7 @@ interface ChatComponentProps {
   inputEnable: boolean;
   setInputEnable: React.Dispatch<React.SetStateAction<boolean>>;
   activedPlugin: PluginMeta | null;
-  pluginKeys: PluginKeys | null;
+  pluginKeys: PluginKeys;
   setActivedPlugin: React.Dispatch<React.SetStateAction<PluginMeta | null>>;
   setPluginKeys: React.Dispatch<React.SetStateAction<PluginKeys | null>>;
   selectedLanguage: string;
@@ -138,8 +138,8 @@ function ChatComponent({
             files: [],
             images: [],
             sender: "bot",
-            orch_config_id: pluginKeys!.orch_config_id,
-            orch_config_key: pluginKeys!.orch_config_key,
+            orch_config_id: pluginKeys.orch_config_id,
+            orch_config_key: pluginKeys.orch_config_key,
           },
         ]);
         setInputEnable(true); // Re-enable input once the message is displayed.
