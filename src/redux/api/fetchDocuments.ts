@@ -10,6 +10,8 @@ export interface FetchDocumentsRequest {
 export const fetchDocuments = createAsyncThunk(
   "documents/fetchDocuments", // action type
   async ({ url, body }: FetchDocumentsRequest, thunkApi) => {
+    console.log("Sending:", body);
+
     try {
       const response: FetchDocumentsResponse = await axios.post(url, body, {
         headers: {
