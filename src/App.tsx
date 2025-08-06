@@ -8,11 +8,13 @@ import { ToastContainer } from "react-toastify";
 import { useEffect } from "react";
 import { fetchClientConfig } from "./redux/api/fetchClientConfig";
 import { useAppDispatch } from "./hooks";
+import packageJson from "../package.json";
 
 function App() {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
+    console.log("App Version:", packageJson.version);
     dispatch(fetchClientConfig());
   }, []);
 

@@ -10,6 +10,7 @@ interface DocumentData {
   document_information: string;
   status: number;
   expert_flag: string;
+  expert_forum_flag: string;
   knowledge_source: string;
   processed: string;
   tags: string[];
