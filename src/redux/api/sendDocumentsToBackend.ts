@@ -6,8 +6,6 @@ export const sendDocumentsToBackend = createAsyncThunk(
   "documents/sendDocuments",
   async ({ url, body }: any, thunkApi) => {
     try {
-      debugger;
-
       const response: FetchDocumentsResponse = await axios.post(url, body, {
         headers: {
           "Content-Type": "multipart/form-data",
