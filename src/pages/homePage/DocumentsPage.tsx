@@ -178,7 +178,6 @@ const DocumentsPage = () => {
   return (
     <div className="flex flex-col">
       <div className="flex justify-between">
-        <div>.</div>
         <TableFilters
           currentFilter={currentFilter}
           setCurrentFilter={setCurrentFilter}
