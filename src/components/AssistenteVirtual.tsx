@@ -356,16 +356,18 @@ function AssistenteVirtual() {
             <div
               className={`flex h-full w-full max-w-4xl flex-col bg-white text-center shadow-lg dark:bg-neutral-900 ${showSidebar ? "w-[calc(100vw-12rem)]" : "w-full max-w-4xl"} `}
             >
-              <ChatComponent
-                activedPlugin={activedPlugin}
-                setActivedPlugin={setActivedPlugin}
-                pluginKeys={pluginKeys}
-                setPluginKeys={setPluginKeys}
-                inputEnable={inputEnable}
-                setInputEnable={setInputEnable}
-                selectedLanguage={language || "en"}
-                darkMode={darkMode}
-              />
+              {pluginKeys && (
+                <ChatComponent
+                  activedPlugin={activedPlugin}
+                  setActivedPlugin={setActivedPlugin}
+                  pluginKeys={pluginKeys}
+                  setPluginKeys={setPluginKeys}
+                  inputEnable={inputEnable}
+                  setInputEnable={setInputEnable}
+                  selectedLanguage={language || "en"}
+                  darkMode={darkMode}
+                />
+              )}
             </div>
           </div>
         </div>

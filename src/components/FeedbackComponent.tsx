@@ -8,8 +8,7 @@ import {
 } from "react-icons/ai";
 import { MsgFeedbackRequest } from "../models/requests/MsgFeedbackRequest";
 import { BACKEND_URL } from "../constants";
-import { Message } from "./ChatComponent";
-import { useMsal } from "@azure/msal-react";
+import { Message } from "../models/Message";
 
 interface FeedbackComponentProps {
   sessionId: string;

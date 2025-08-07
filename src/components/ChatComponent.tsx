@@ -25,17 +25,10 @@ import { FeatureStates } from "../models/FeatureStates";
 import FeedbackComponent from "./FeedbackComponent";
 import { BACKEND_URL } from "../constants";
 import { useMsal } from "@azure/msal-react";
-
-export interface Message {
-  messageId: string; // ID da Mensagem
-  text: string;
-  files: File[];
-  images: string[];
-  sender: "user" | "bot" | "websocket";
-  agent?: string;
-  orch_config_id: string | undefined;
-  orch_config_key: string | undefined;
-}
+import { Message } from "../models/Message";
+import { OutputType } from "../models/OutputType";
+import FormComponent from "./FormComponent";
+import { response } from "../message-form-example";
 
 interface ChatComponentProps {
   inputEnable: boolean;
@@ -82,6 +75,24 @@ function ChatComponent({
   const currentPlayingMessageIdRef = useRef<string | null>(null);
   const lastPlayedMessageRef = useRef<string | null>(null);
   const isPlayingRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const message = { ...response };
+
+    setMessages([
+      {
+        messageId: "",
+        text: "",
+        files: [],
+        images: [],
+        sender: "bot",
+        output_type: message.output_type,
+        form_output: message.form_output,
+        orch_config_id: "",
+        orch_config_key: "",
+      },
+    ]);
+  }, []);
 
   useEffect(() => {
     if (accounts.length === 0) {
@@ -138,6 +149,7 @@ function ChatComponent({
             files: [],
             images: [],
             sender: "bot",
+            output_type: OutputType.Text,
             orch_config_id: pluginKeys.orch_config_id,
             orch_config_key: pluginKeys.orch_config_key,
           },
@@ -248,6 +260,7 @@ function ChatComponent({
         files: uploadedFiles,
         images: imagePreviews,
         sender: "user",
+        output_type: OutputType.Text,
         orch_config_id: activedPlugin?.PluginKeys.orch_config_id,
         orch_config_key: activedPlugin?.PluginKeys.orch_config_key,
       },
@@ -258,7 +271,7 @@ function ChatComponent({
     setUploadedImages([]);
     setImagePreviews([]);
     setInputEnable(false);
-    await fetchMessage(formData);
+    //await fetchMessage(formData);
   };
 
   // Function to get the correct Azure voice for the selected language
@@ -568,7 +581,7 @@ function ChatComponent({
       "orch_config_key",
       activedPlugin?.PluginKeys.orch_config_key ?? ""
     );
-    fetchMessage(formData);
+    //fetchMessage(formData);
 
     console.log("Actived Plugin do useEffect do chatbot", formData);
     console.log("Session expired state at beginning", isSessionExpired);
@@ -760,8 +773,12 @@ function ChatComponent({
         )}
 
         {/* Display non-websocket messages */}
-        {messages.map((message: Message, index: number) =>
-          message.sender !== "websocket" ? (
+        {messages.map((message: Message, index: number) => {
+          if (message.output_type === OutputType.Form) {
+            return <FormComponent message={message} />;
+          }
+
+          return message.sender !== "websocket" ? (
             <div
               key={index}
               className={`mb-4 ${message.sender === "user" ? "text-right" : "text-left"}`}
@@ -856,8 +873,8 @@ function ChatComponent({
                   )}
               </div>
             </div>
-          ) : null
-        )}
+          ) : null;
+        })}
 
         {/* 3 dots loading massage box */}
         {isLoading && (
