@@ -127,9 +127,7 @@ const DocumentsDetailsPage = () => {
 
     const updatedDocument: DocumentData = {
       ...documentToEdit,
-      version: documentToEdit.version + 1,
       status: APPROVED_DOCUMENT,
-      tags: selectedTags,
     };
 
     saveDocument(updatedDocument);
@@ -152,8 +150,6 @@ const DocumentsDetailsPage = () => {
     // Call save document
     const updatedDocument: DocumentData = {
       ...documentToEdit,
-      version: documentToEdit.version + 1,
-      tags: selectedTags,
       status: NOT_APPROVED_DOCUMENT,
     };
 
