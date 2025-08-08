@@ -64,11 +64,11 @@ function AssistenteVirtual() {
   const sidebarRef = useRef<HTMLDivElement>(null);
 
   // Reload da página para criar novo chat
-  const createNewChat = async () => {
-    if (inputEnable) {
-      window.location.reload(); //Only allow reload if input is enabled
-    }
-  };
+  // const createNewChat = async () => {
+  //   if (inputEnable) {
+  //     window.location.reload(); //Only allow reload if input is enabled
+  //   }
+  // };
 
   // Switch entre dark mode e light mode
   const toggleDarkMode = () => {
