@@ -63,7 +63,7 @@ function AssistenteVirtual() {
 
   const sidebarRef = useRef<HTMLDivElement>(null);
 
-  // Reload da página para criar novo chat
+  // Reload da página para criar novo chata
   const createNewChat = async () => {
     if (inputEnable) {
       window.location.reload(); //Only allow reload if input is enabled
