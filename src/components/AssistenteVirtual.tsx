@@ -64,11 +64,11 @@ function AssistenteVirtual() {
   const sidebarRef = useRef<HTMLDivElement>(null);
 
   // Reload da página para criar novo chat
-  // const createNewChat = async () => {
-  //   if (inputEnable) {
-  //     window.location.reload(); //Only allow reload if input is enabled
-  //   }
-  // };
+  const createNewChat = async () => {
+    if (inputEnable) {
+      window.location.reload(); //Only allow reload if input is enabled
+    }
+  };
 
   // Switch entre dark mode e light mode
   const toggleDarkMode = () => {
@@ -390,7 +390,7 @@ function AssistenteVirtual() {
                   ? "bg-[#d0d0d0] hover:bg-[#acabab]"
                   : "cursor-not-allowed bg-neutral-300"
               } rounded-lg text-neutral-500 shadow-md focus:outline-none dark:bg-[#414141] dark:text-neutral-200 dark:hover:bg-[#2a2a2a]`}
-              // onClick={createNewChat}
+              onClick={createNewChat}
               disabled={!inputEnable} // Disable when input is not enabled
             >
               <RiChatNewFill className="h-8 w-8" />
