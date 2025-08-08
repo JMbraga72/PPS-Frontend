@@ -467,9 +467,9 @@ function ChatComponent({
     "Update to begin new chat.";
   const endedText =
     languageData?.endedText?.[selectedLanguage] || "Session Ended";
-  // const endedSubText =
-  //   languageData?.endedSubText?.[selectedLanguage] ||
-  //   "Update to begin new chat.";
+  const endedSubText =
+    languageData?.endedSubText?.[selectedLanguage] ||
+    "Update to begin new chat.";
   const updateButton =
     languageData?.updateButton?.[selectedLanguage] || "Update";
   const chatPlaceholder =
