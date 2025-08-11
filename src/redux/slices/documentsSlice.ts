@@ -31,6 +31,7 @@ const fulfilled = (state: any, action: any) => {
   data.KnowledgeAssistantInformationFrontend =
     data.KnowledgeAssistantInformationFrontend.map((d: DocumentData) => ({
       ...d,
+      status: +d.status,
       isChecked: false,
     }));
 

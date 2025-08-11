@@ -5,11 +5,12 @@ import { FetchDocumentsResponse } from "../models/FetchDocumentsResponse";
 export interface FetchDocumentsRequest {
   url: string;
   body: any;
+  callback?: (success: boolean) => void;
 }
 
 export const fetchDocuments = createAsyncThunk(
   "documents/fetchDocuments", // action type
-  async ({ url, body }: FetchDocumentsRequest, thunkApi) => {
+  async ({ url, body, callback }: FetchDocumentsRequest, thunkApi) => {
     console.log("Sending:", body);
 
     try {
@@ -19,8 +20,11 @@ export const fetchDocuments = createAsyncThunk(
         },
       });
 
+      callback?.(true);
+
       return response;
     } catch (error: any) {
+      callback?.(false);
       return thunkApi.rejectWithValue(error.response.data);
     }
   },

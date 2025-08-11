@@ -9,6 +9,8 @@ import {
   updateDocument,
   updateDocuments,
 } from "../../../redux/slices/documentsSlice";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../redux/store/app.redux.store";
 
 interface DocumentTableProps {
   documents: DocumentData[];
@@ -16,9 +18,14 @@ interface DocumentTableProps {
 }
 
 const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
-  const filteredDocuments = getFilteredDocuments(documents, currentFilter);
-
   const dispatch = useAppDispatch();
+
+  const { clientConfig, setupApi } = useSelector((state: RootState) => ({
+    clientConfig: state.clientConfig,
+    setupApi: state.setupApi,
+  }));
+
+  const filteredDocuments = getFilteredDocuments(documents, currentFilter);
 
   const [globalChecked, setGlobalChecked] = useState(false);
 
@@ -75,6 +82,8 @@ const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
                 key={`key-${document.document_name}-${document.version}`}
                 data={document}
                 setData={onDataChange}
+                setupApi={setupApi}
+                clientConfig={clientConfig}
               />
             ))}
           </tbody>

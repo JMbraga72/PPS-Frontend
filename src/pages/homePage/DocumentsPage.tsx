@@ -13,6 +13,7 @@ import {
 import {
   ALL_DOCUMENTS_HAVE_BEEN_APPROVED_SUCCESS_MESSAGE,
   DOCUMENT_ALREADY_BEEN_APPROVED_WARN_MESSAGE,
+  ERROR_TRYING_TO_SAVE_MULTIPLE_DOCUMENTS,
 } from "../../messages/toast-messages";
 import { IoMdRefreshCircle as RefreshButton } from "react-icons/io";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -24,7 +25,6 @@ import { getFormattedTimestamp } from "./helpers/document-page-helper-functions"
 import { requestSetupApi } from "../../redux/api/requestSetupApi";
 import { Plugin } from "../../redux/models/SetupApiResponse";
 import DocumentData from "../../models/DocumentData";
-import { updateDocuments } from "../../redux/slices/documentsSlice";
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -131,31 +131,51 @@ const DocumentsPage = () => {
     setShowModal(false);
   };
 
-  const onConfirmClick = () => {
-    if (!documents) {
+  const showToastFeedback = (success: boolean) => {
+    if (success) {
+      toast.success(ALL_DOCUMENTS_HAVE_BEEN_APPROVED_SUCCESS_MESSAGE);
       return;
     }
 
-    const anyDocumentToApprove = documents.some(
+    toast.error(ERROR_TRYING_TO_SAVE_MULTIPLE_DOCUMENTS);
+  };
+
+  const onConfirmClick = () => {
+    const pluginList = setupApi?.data?.PluginList;
+
+    if (!documents || !pluginList || pluginList.length === 0) {
+      return;
+    }
+
+    const docs: DocumentData[] = documents.filter(
       (d) => d.isChecked && d.status === NOT_APPROVED_DOCUMENT,
     );
 
-    if (!anyDocumentToApprove) {
+    if (docs.length === 0) {
       toast.warn(DOCUMENT_ALREADY_BEEN_APPROVED_WARN_MESSAGE);
       return;
     }
 
-    const docs = documents.map((d) => {
-      if (d.isChecked) {
-        return { ...d, isApproved: APPROVED_DOCUMENT };
-      }
+    const docsToApprove = docs.map((d) => ({
+      ...d,
+      status: APPROVED_DOCUMENT,
+    }));
 
-      return d;
-    });
+    const url = clientConfig.data?.messageApi ?? "";
+    const idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
 
-    dispatch(updateDocuments(docs));
+    const body = {
+      session_id: "",
+      token: idToken,
+      timestamp: getFormattedTimestamp(),
+      KnowledgeAssistantInformationFrontend: docsToApprove,
+      orch_config_id: pluginList[0].PluginKeys.orch_config_id,
+      orch_config_key: pluginList[0].PluginKeys.orch_config_key,
+    };
 
-    toast.success(ALL_DOCUMENTS_HAVE_BEEN_APPROVED_SUCCESS_MESSAGE);
+    if (url) {
+      dispatch(fetchDocuments({ url, body, callback: showToastFeedback }));
+    }
   };
 
   const onRefreshButtonClick = () => {

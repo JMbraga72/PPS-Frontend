@@ -7,7 +7,10 @@ const DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE =
   "The document has been approved!";
 const NEW_TAG_HAS_BEEN_CREATED_SUCCESS_MESSAGE =
   "The new tag has been created with success!";
+
 const ERROR_TRYING_TO_SAVE_DOCUMENT = "Error while trying to save document!";
+const ERROR_TRYING_TO_SAVE_MULTIPLE_DOCUMENTS =
+  "Error while trying to save all documents!";
 
 export {
   SAVE_SUCCESS_MESSAGE,
@@ -16,4 +19,5 @@ export {
   DOCUMENT_HAS_BEEN_APPROVED_SUCCESS_MESSAGE,
   NEW_TAG_HAS_BEEN_CREATED_SUCCESS_MESSAGE,
   ERROR_TRYING_TO_SAVE_DOCUMENT,
+  ERROR_TRYING_TO_SAVE_MULTIPLE_DOCUMENTS,
 };
