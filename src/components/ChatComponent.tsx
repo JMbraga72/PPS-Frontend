@@ -1111,7 +1111,7 @@ function ChatComponent({
       </Modal>
 
       {/* Modal pop-up for Session Ended */}
-      <Modal
+      {/* <Modal
         isOpen={isEndChat && featuresStates.enableEndedPopup}
         onRequestClose={() => window.location.reload()}
         className="flex h-screen items-center justify-center"
@@ -1127,7 +1127,7 @@ function ChatComponent({
             {updateButton}
           </button>
         </div>
-      </Modal>
+      </Modal> */}
     </div>
   );
 }
