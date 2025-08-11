@@ -692,6 +692,50 @@ function ChatComponent({
   //     return () => clearInterval(fakeWebSocket);
   // }, []);
 
+  const websocketComp = featuresStates.displayAgents && (
+    <div className="relative mb-4 w-full max-w-[725px] rounded-3xl bg-neutral-100 p-4 text-black dark:bg-neutral-900 dark:text-white">
+      {/* Connection Status */}
+      {/* <p className="pointer-events-none absolute left-4 top-4 text-sm">
+              {connected ? "Connected ✅" : "Disconnected ❌"}
+            </p> */}
+
+      {/* Toggle Button */}
+      <button
+        onClick={() => setShowWebSockets((prev) => !prev)}
+        className="absolute right-2 top-2 z-10 bg-transparent p-2 text-black dark:text-white"
+      >
+        {showWebSockets ? (
+          <FiChevronUp className="h-6 w-6" />
+        ) : (
+          <FiChevronDown className="h-6 w-6" />
+        )}
+      </button>
+
+      {/* WebSocket Messages */}
+      {showWebSockets ? (
+        <div className="mt-10">
+          {messages.map(
+            (message, index) =>
+              message.sender === "websocket" && (
+                <div key={index} className="mb-2 flex flex-row items-center">
+                  <div className="pr-4 font-bold">{message.agent}</div>
+                  <div className="rounded-md bg-neutral-50 p-2 dark:bg-neutral-950">
+                    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+                      {message.text}
+                    </ReactMarkdown>
+                  </div>
+                </div>
+              )
+          )}
+        </div>
+      ) : (
+        <div className="relative pr-8 text-right text-sm text-black dark:text-white">
+          Show Websockets
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div className="flex h-full flex-col rounded-lg bg-white dark:bg-neutral-800">
       {/* Scroll-bar do chat */}
@@ -710,54 +754,7 @@ function ChatComponent({
                     )
                 })} */}
         {/* WebSocket Messages Container */}
-        {featuresStates.displayAgents && (
-          <div className="relative mb-4 w-full max-w-[725px] rounded-3xl bg-neutral-100 p-4 text-black dark:bg-neutral-900 dark:text-white">
-            {/* Connection Status */}
-            {/* <p className="pointer-events-none absolute left-4 top-4 text-sm">
-              {connected ? "Connected ✅" : "Disconnected ❌"}
-            </p> */}
-
-            {/* Toggle Button */}
-            <button
-              onClick={() => setShowWebSockets((prev) => !prev)}
-              className="absolute right-2 top-2 z-10 bg-transparent p-2 text-black dark:text-white"
-            >
-              {showWebSockets ? (
-                <FiChevronUp className="h-6 w-6" />
-              ) : (
-                <FiChevronDown className="h-6 w-6" />
-              )}
-            </button>
-
-            {/* WebSocket Messages */}
-            {showWebSockets ? (
-              <div className="mt-10">
-                {messages.map(
-                  (message, index) =>
-                    message.sender === "websocket" && (
-                      <div
-                        key={index}
-                        className="mb-2 flex flex-row items-center"
-                      >
-                        <div className="pr-4 font-bold">{message.agent}</div>
-                        <div className="rounded-md bg-neutral-50 p-2 dark:bg-neutral-950">
-                          <ReactMarkdown
-                            remarkPlugins={[remarkGfm, remarkBreaks]}
-                          >
-                            {message.text}
-                          </ReactMarkdown>
-                        </div>
-                      </div>
-                    )
-                )}
-              </div>
-            ) : (
-              <div className="relative pr-8 text-right text-sm text-black dark:text-white">
-                Show Websockets
-              </div>
-            )}
-          </div>
-        )}
+        {/* {websocketComp} */}
 
         {/* Display non-websocket messages */}
         {messages.map((message: Message, index: number) =>
