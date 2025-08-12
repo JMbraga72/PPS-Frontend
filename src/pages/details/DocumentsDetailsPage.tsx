@@ -25,6 +25,7 @@ import { useMsal } from "@azure/msal-react";
 import { sendDocumentsToBackend } from "../../redux/api/sendDocumentsToBackend";
 import { getPreparedMessageBody } from "../../helpers";
 import CircularProgress from "@mui/material/CircularProgress";
+import { getFormattedTimestamp } from "../homePage/helpers/document-page-helper-functions";
 
 const DocumentsDetailsPage = () => {
   const { accounts } = useMsal();
@@ -86,26 +87,32 @@ const DocumentsDetailsPage = () => {
       tags: selectedTags,
     };
 
-    const preparedBody = getPreparedMessageBody(
-      documents,
-      setupApi,
-      clientConfig,
-      accounts[0],
-    );
+    const url = clientConfig.data.messageApi;
 
-    if (!preparedBody) {
+    const plugin = setupApi.data?.PluginList[0];
+
+    if (!plugin || !url) {
       return;
     }
 
     // Api call: Save New Tags and Save Document
-    const body = {
-      ...preparedBody.body,
-      TagsReferenceDataFrontend:
-        newTagsToCreate.length > 0 ? [...newTagsToCreate] : undefined,
-      KnowledgeAssistantInformationFrontend: [updatedDocument],
-    };
+    const body = new FormData();
 
-    dispatch(sendDocumentsToBackend({ url: preparedBody.url, body }));
+    body.append("session_id", documents.data?.id ?? "");
+    body.append("token", accounts[0].idToken ?? "");
+    body.append("timestamp", getFormattedTimestamp());
+    body.append(
+      "TagsReferenceDataFrontend",
+      JSON.stringify(newTagsToCreate.length > 0 ? [...newTagsToCreate] : []),
+    );
+    body.append(
+      "KnowledgeAssistantInformationFrontend",
+      JSON.stringify([updatedDocument]),
+    );
+    body.append("orch_config_id", plugin.PluginKeys.orch_config_id ?? "");
+    body.append("orch_config_key", plugin.PluginKeys.orch_config_key ?? "");
+
+    dispatch(sendDocumentsToBackend({ url, body }));
   };
 
   const onBackClick = () => {

@@ -20,10 +20,13 @@ interface DocumentTableProps {
 const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
   const dispatch = useAppDispatch();
 
-  const { clientConfig, setupApi } = useSelector((state: RootState) => ({
-    clientConfig: state.clientConfig,
-    setupApi: state.setupApi,
-  }));
+  const { documentsState, clientConfig, setupApi } = useSelector(
+    (state: RootState) => ({
+      documentsState: state.documents,
+      clientConfig: state.clientConfig,
+      setupApi: state.setupApi,
+    }),
+  );
 
   const filteredDocuments = getFilteredDocuments(documents, currentFilter);
 
@@ -82,6 +85,7 @@ const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
                 key={`key-${document.document_name}-${document.version}`}
                 data={document}
                 setData={onDataChange}
+                documentsState={documentsState}
                 setupApi={setupApi}
                 clientConfig={clientConfig}
               />

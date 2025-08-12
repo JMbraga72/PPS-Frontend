@@ -18,15 +18,23 @@ import { fetchDocuments } from "../redux/api/fetchDocuments";
 import { useAppDispatch } from "../hooks";
 import { SetupApiState } from "../redux/slices/setupApiSlice";
 import { ClientConfigState } from "../redux/slices/clientConfigSlice";
+import { DocumentsSliceState } from "../redux/slices/documentsSlice";
 
 interface TableRowProps {
   data: DocumentData;
   setData: (newData: DocumentData) => void;
+  documentsState: DocumentsSliceState;
   setupApi: SetupApiState;
   clientConfig: ClientConfigState;
 }
 
-const TableRow = ({ data, setData, setupApi, clientConfig }: TableRowProps) => {
+const TableRow = ({
+  data,
+  setData,
+  documentsState,
+  setupApi,
+  clientConfig,
+}: TableRowProps) => {
   const { accounts } = useMsal();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -101,7 +109,7 @@ const TableRow = ({ data, setData, setupApi, clientConfig }: TableRowProps) => {
 
     const body = new FormData();
 
-    body.append("session_id", "");
+    body.append("session_id", documentsState.data?.id ?? "");
     body.append("token", idToken ?? "");
     body.append("timestamp", getFormattedTimestamp());
     body.append(
