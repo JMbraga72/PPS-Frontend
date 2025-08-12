@@ -79,15 +79,15 @@ const DocumentsPage = () => {
     const url = clientConfig.data?.messageApi ?? "";
     const idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
 
-    const body = {
-      session_id: "",
-      token: idToken,
-      timestamp: getFormattedTimestamp(),
-      TagsReferenceDataFrontend: [],
-      KnowledgeAssistantInformationFrontend: [],
-      orch_config_id: pluginList[0].PluginKeys.orch_config_id,
-      orch_config_key: pluginList[0].PluginKeys.orch_config_key,
-    };
+    const body = new FormData();
+
+    body.append("session_id", "");
+    body.append("token", idToken ?? "");
+    body.append("timestamp", getFormattedTimestamp());
+    body.append("KnowledgeAssistantInformationFrontend", JSON.stringify([]));
+    body.append("TagsReferenceDataFrontend", JSON.stringify([]));
+    body.append("orch_config_id", pluginList[0].PluginKeys.orch_config_id);
+    body.append("orch_config_key", pluginList[0].PluginKeys.orch_config_key);
 
     if (url) {
       dispatch(fetchDocuments({ url, body }));
@@ -164,14 +164,17 @@ const DocumentsPage = () => {
     const url = clientConfig.data?.messageApi ?? "";
     const idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
 
-    const body = {
-      session_id: "",
-      token: idToken,
-      timestamp: getFormattedTimestamp(),
-      KnowledgeAssistantInformationFrontend: docsToApprove,
-      orch_config_id: pluginList[0].PluginKeys.orch_config_id,
-      orch_config_key: pluginList[0].PluginKeys.orch_config_key,
-    };
+    const body = new FormData();
+
+    body.append("session_id", "");
+    body.append("token", idToken ?? "");
+    body.append("timestamp", getFormattedTimestamp());
+    body.append(
+      "KnowledgeAssistantInformationFrontend",
+      JSON.stringify(docsToApprove),
+    );
+    body.append("orch_config_id", pluginList[0].PluginKeys.orch_config_id);
+    body.append("orch_config_key", pluginList[0].PluginKeys.orch_config_key);
 
     if (url) {
       dispatch(fetchDocuments({ url, body, callback: showToastFeedback }));

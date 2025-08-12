@@ -91,21 +91,25 @@ const TableRow = ({ data, setData, setupApi, clientConfig }: TableRowProps) => {
     }
 
     const url = clientConfig.data?.messageApi ?? "";
-    const idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
+    const idToken =
+      accounts && accounts.length > 0 ? accounts[0].idToken?.toString() : "";
 
     const newDocument: DocumentData = {
       ...data,
       status: APPROVED_DOCUMENT,
     };
 
-    const body = {
-      session_id: "",
-      token: idToken,
-      timestamp: getFormattedTimestamp(),
-      KnowledgeAssistantInformationFrontend: [newDocument],
-      orch_config_id: pluginList[0].PluginKeys.orch_config_id,
-      orch_config_key: pluginList[0].PluginKeys.orch_config_key,
-    };
+    const body = new FormData();
+
+    body.append("session_id", "");
+    body.append("token", idToken ?? "");
+    body.append("timestamp", getFormattedTimestamp());
+    body.append(
+      "KnowledgeAssistantInformationFrontend",
+      JSON.stringify([newDocument]),
+    );
+    body.append("orch_config_id", pluginList[0].PluginKeys.orch_config_id);
+    body.append("orch_config_key", pluginList[0].PluginKeys.orch_config_key);
 
     if (url) {
       dispatch(fetchDocuments({ url, body, callback: showToastFeedback }));
