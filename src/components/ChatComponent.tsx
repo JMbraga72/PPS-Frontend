@@ -124,7 +124,7 @@ function ChatComponent({
       const messageId = response.data["message_id"];
       const userOutput = response.data["user_output"];
 
-      setSessionId(response.data.id);
+      setSessionId(response.data["session_id"]);
 
       // ================================ ALTERNATIVE TO TYING METHOD ============================================
 
