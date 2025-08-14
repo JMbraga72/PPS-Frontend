@@ -4,6 +4,8 @@ import { LanguageProvider } from "./components/LanguageContext";
 
 function App() {
   useEffect(() => {
+    console.log("App version: 1.0.0");
+
     const fetchApiData = async () => {
       try {
         const response = await fetch("/client.config.json");
