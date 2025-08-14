@@ -9,7 +9,7 @@ pool:
 variables:
   # Container registry service connection established during pipeline creation
   dockerRegistryServiceConnection: "PPS Push ACR"
-  imageRepository: "pps-frontend"
+  imageRepository: "pps-frontend-forms"
   containerRegistry: "acrshdhubfrc01.azurecr.io"
   dockerfilePath: "$(Build.SourcesDirectory)/dockerfile"
   tag: "$(Build.BuildId)"
