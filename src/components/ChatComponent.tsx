@@ -75,23 +75,24 @@ function ChatComponent({
   const lastPlayedMessageRef = useRef<string | null>(null);
   const isPlayingRef = useRef<boolean>(false);
 
-  useEffect(() => {
-    const message = { ...response };
+  // FormComponent Test
+  // useEffect(() => {
+  //   const message = { ...response };
 
-    setMessages([
-      {
-        messageId: "",
-        text: "",
-        files: [],
-        images: [],
-        sender: "bot",
-        output_type: message.output_type,
-        form_output: message.form_output,
-        orch_config_id: "",
-        orch_config_key: "",
-      },
-    ]);
-  }, []);
+  //   setMessages([
+  //     {
+  //       messageId: "",
+  //       text: "",
+  //       files: [],
+  //       images: [],
+  //       sender: "bot",
+  //       output_type: message.output_type,
+  //       form_output: message.form_output,
+  //       orch_config_id: "",
+  //       orch_config_key: "",
+  //     },
+  //   ]);
+  // }, []);
 
   useEffect(() => {
     if (accounts.length === 0) {
@@ -270,7 +271,7 @@ function ChatComponent({
     setUploadedImages([]);
     setImagePreviews([]);
     setInputEnable(false);
-    //await fetchMessage(formData);
+    await fetchMessage(formData);
   };
 
   // Function to get the correct Azure voice for the selected language
@@ -580,7 +581,7 @@ function ChatComponent({
       "orch_config_key",
       activedPlugin?.PluginKeys.orch_config_key ?? ""
     );
-    //fetchMessage(formData);
+    fetchMessage(formData);
 
     console.log("Actived Plugin do useEffect do chatbot", formData);
     console.log("Session expired state at beginning", isSessionExpired);
