@@ -57,7 +57,6 @@ function ChatComponent({
   const [showWebSockets, setShowWebSockets] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   // const [pluginRequestData, setPluginRequest] = useState<PluginRequest | null>(null);
-  // const [activedPlugin, setActivedPlugin] = useState<PluginMeta | null>(null);
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   const [token, setToken] = useState<string>("");
   const [isSessionExpired, setIsSessionExpired] = useState<boolean>(false);
@@ -775,7 +774,15 @@ function ChatComponent({
         {/* Display non-websocket messages */}
         {messages.map((message: Message, index: number) => {
           if (message.output_type === OutputType.Form) {
-            return <FormComponent message={message} />;
+            return (
+              <FormComponent
+                activedPlugin={activedPlugin}
+                sessionId={sessionId}
+                token={token}
+                selectedLanguage={selectedLanguage}
+                message={message}
+              />
+            );
           }
 
           return message.sender !== "websocket" ? (

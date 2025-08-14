@@ -1,12 +1,25 @@
 import { FiSend } from "react-icons/fi";
 import { Message } from "../models/Message";
 import { useState } from "react";
+import { PluginMeta } from "../models/requests/PluginApi";
+import { BACKEND_URL } from "../constants";
+import axios from "axios";
 
 interface FormComponentProps {
   message: Message;
+  activedPlugin: PluginMeta | null;
+  sessionId: string;
+  token: string;
+  selectedLanguage: string;
 }
 
-const FormComponent = ({ message }: FormComponentProps) => {
+const FormComponent = ({
+  message,
+  activedPlugin,
+  sessionId,
+  token,
+  selectedLanguage,
+}: FormComponentProps) => {
   const questions: string[] = message.form_output ?? [];
 
   const [answers, setAnswers] = useState<string[]>(questions.map((_) => ""));
@@ -19,6 +32,41 @@ const FormComponent = ({ message }: FormComponentProps) => {
       toRet[index] = value;
       return toRet;
     });
+  };
+
+  const onSubmitClick = async () => {
+    if (!activedPlugin) {
+      return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("session_id", sessionId);
+    formData.append("token", token);
+    formData.append("language", selectedLanguage);
+    formData.append("body", "");
+    formData.append("timestamp", getFormattedTimestamp());
+    formData.append(
+      "orch_config_id",
+      activedPlugin?.PluginKeys.orch_config_id ?? ""
+    );
+    formData.append(
+      "orch_config_key",
+      activedPlugin?.PluginKeys.orch_config_key ?? ""
+    );
+    formData.append("form_input", JSON.stringify(answers));
+
+    try {
+      const response = await axios.post(`${BACKEND_URL}/message`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          "Access-Control-Allow-Origin": "*", // WARNING -> THIS MUST HAVE THE URL/message OF THE ORCHESTRATOR. ELSE IT MIGHT BE PRONE TO ERRORS.
+        },
+        timeout: 10000000,
+      });
+    } catch (error) {
+      console.error("Error on Posting to /message:", error);
+    }
   };
 
   const buttonClassName = `h-8 w-8 rounded-full ${disabled ? "bg-neutral-700" : "bg-black"} text-white hover:bg-neutral-700 dark:bg-white dark:text-black dark:hover:bg-neutral-300`;
@@ -47,3 +95,6 @@ const FormComponent = ({ message }: FormComponentProps) => {
 };
 
 export default FormComponent;
+function getFormattedTimestamp(): string | Blob {
+  throw new Error("Function not implemented.");
+}
