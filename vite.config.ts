@@ -10,6 +10,7 @@ export default defineConfig({
       "wap-fte-qua-frc03.azurewebsites.net",
       "wap-fte-prd-frc03.azurewebsites.net",
       "wap-bke-dev-frc01.azurewebsites.net",
+      "devappea.conversational2gthr.com",
     ],
   },
   hmr: {
