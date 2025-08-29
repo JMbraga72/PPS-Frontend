@@ -51,11 +51,11 @@ const AppHeader = ({
     <header className="h-20 bg-white p-6 shadow-md dark:bg-neutral-900 md:h-24">
       <div className="flex w-full items-center justify-between gap-4">
         <div>
-          {darkMode ? (
-            darkLogo
-          ) : (
-            lightLogo
-          )}
+          <img
+            src={darkMode ? darkLogo : lightLogo}
+            alt="The Mutual System Logo"
+            className="h-10 md:h-12"
+          />
         </div>
         {/* Title */}
         <h1 className="absolute left-1/2 w-40 -translate-x-1/2 transform text-center text-sm font-semibold text-[var(--client-color)] dark:text-[var(--client-color-dark)] md:w-auto md:text-xl">
