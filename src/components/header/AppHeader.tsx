@@ -4,8 +4,8 @@ import { FaMoon, FaSun } from "react-icons/fa";
 import { MdMenu } from "react-icons/md";
 import { Language } from "../../models/Language";
 import LanguagesButton from "./LanguagesButton";
-import BlackLogo from 'src/components/logos/black-the-mutual-system-pilot.svg';
-import WhiteLogo from 'src/components/logos/white-the-mutual-system-pilot.svg';
+import BlackLogo from '../logos/black-the-mutual-system-pilot.svg';
+import WhiteLogo from '../logos/white-the-mutual-system-pilot.svg';
  
 
 interface AppHeaderProps {
