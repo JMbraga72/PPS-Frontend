@@ -4,6 +4,9 @@ import { FaMoon, FaSun } from "react-icons/fa";
 import { MdMenu } from "react-icons/md";
 import { Language } from "../../models/Language";
 import LanguagesButton from "./LanguagesButton";
+import BlackLogo from 'src/components/logos/black-the-mutual-system-pilot.svg';
+import WhiteLogo from 'src/components/logos/white-the-mutual-system-pilot.svg';
+ 
 
 interface AppHeaderProps {
   title: string;
@@ -39,13 +42,21 @@ const AppHeader = ({
       window.location.reload(); //Only allow reload if input is enabled
     }
   };
+  const lightLogo = BlackLogo;
+  const darkLogo = WhiteLogo;
 
   
 
   return (
     <header className="h-20 bg-white p-6 shadow-md dark:bg-neutral-900 md:h-24">
       <div className="flex w-full items-center justify-between gap-4">
-        <div></div>
+        <div>
+          {darkMode ? (
+            darkLogo
+          ) : (
+            lightLogo
+          )}
+        </div>
         {/* Title */}
         <h1 className="absolute left-1/2 w-40 -translate-x-1/2 transform text-center text-sm font-semibold text-[var(--client-color)] dark:text-[var(--client-color-dark)] md:w-auto md:text-xl">
           {title}
