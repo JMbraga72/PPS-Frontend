@@ -34,4 +34,4 @@ stages:
               dockerfile: $(dockerfilePath)
               containerRegistry: $(dockerRegistryServiceConnection)
               tags: |
-                latest
+                v-$("$(Build.BuildId)")
