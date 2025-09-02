@@ -83,7 +83,10 @@ const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
             {filteredDocuments.map((document: DocumentData) => (
               <TableRow
                 key={`key-${document.document_name}-${document.version}`}
-                data={document}
+                data={{
+                  ...document,
+                  tags: document.tags ? [...document.tags] : [],
+                }}
                 setData={onDataChange}
                 documentsState={documentsState}
                 setupApi={setupApi}
