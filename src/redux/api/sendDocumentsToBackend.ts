@@ -4,7 +4,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 export const sendDocumentsToBackend = createAsyncThunk(
   "documents/sendDocuments",
-  async ({ url, body }: any, thunkApi) => {
+  async ({ url, body, callback }: any, thunkApi) => {
     try {
       const response: FetchDocumentsResponse = await axios.post(url, body, {
         headers: {
@@ -12,8 +12,11 @@ export const sendDocumentsToBackend = createAsyncThunk(
         },
       });
 
+      callback(true);
+
       return response;
     } catch (error: any) {
+      callback(false);
       return thunkApi.rejectWithValue(error.response.data);
     }
   },

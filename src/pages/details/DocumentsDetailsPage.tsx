@@ -112,7 +112,18 @@ const DocumentsDetailsPage = () => {
     body.append("orch_config_id", plugin.PluginKeys.orch_config_id ?? "");
     body.append("orch_config_key", plugin.PluginKeys.orch_config_key ?? "");
 
-    dispatch(sendDocumentsToBackend({ url, body }));
+    const callbackFn = (success: boolean) => {
+      if (!success) {
+        console.error(documents.error);
+        toast.error(ERROR_TRYING_TO_SAVE_DOCUMENT);
+        return;
+      }
+
+      toast.success(SAVE_SUCCESS_MESSAGE);
+      onBackClick();
+    };
+
+    dispatch(sendDocumentsToBackend({ url, body, callback: callbackFn }));
   };
 
   const onBackClick = () => {
@@ -162,22 +173,6 @@ const DocumentsDetailsPage = () => {
 
     saveDocument(updatedDocument);
   };
-
-  useEffect(() => {
-    const { loading, error } = documents;
-
-    if (loading || !enabledSave) {
-      return;
-    }
-
-    if (!loading && !error) {
-      toast.success(SAVE_SUCCESS_MESSAGE);
-    }
-
-    if (!loading && error) {
-      toast.error(ERROR_TRYING_TO_SAVE_DOCUMENT);
-    }
-  }, [documents.loading, documents.error]);
 
   return (
     <>

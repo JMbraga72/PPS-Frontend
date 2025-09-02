@@ -37,10 +37,14 @@ const AddNewTagModal = ({ saveNewTag, onClose }: AddNewTagModalProps) => {
 
   const onDescriptionChange = (event: any) => {
     setError("");
-    setDescription(event.target.value);
+    setDescription(event.target.value.trim());
   };
 
   const onAddClick = () => {
+    if (!enabledBtn) {
+      return;
+    }
+
     const newTag: DocumentTag = {
       name,
       description,

@@ -25,9 +25,15 @@ const TagsInput = ({
   const [showSelectTagsModal, setShowSelectTagsModal] = useState(false);
 
   const toggleOption = (tag: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((v) => v !== tag) : [...prev, tag],
-    );
+    setSelectedTags((prev) => {
+      const alreadyExists = prev.includes(tag);
+
+      const nextTags = alreadyExists
+        ? prev.filter((v) => v !== tag)
+        : [...prev, tag];
+
+      return nextTags;
+    });
   };
 
   const handleClickOutside = (event: any) => {
