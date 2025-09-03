@@ -67,6 +67,7 @@ function ChatComponent({
   // const [activedPlugin, setActivedPlugin] = useState<PluginMeta | null>(null);
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   const [token, setToken] = useState<string>("");
+  const [userEmail, setUserEmail] = useState<string>("");
   const [isSessionExpired, setIsSessionExpired] = useState<boolean>(false);
   const [isEndChat, setIsEndChat] = useState<boolean>(false);
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
@@ -88,7 +89,10 @@ function ChatComponent({
       return;
     }
 
-    setToken(accounts[0].idToken ?? "");
+    const accountInfo = accounts[0];
+
+    setToken(accountInfo.idToken ?? "");
+    setUserEmail(accountInfo.username ?? "");
   }, [accounts]);
 
   // Formatação TimeStamp
@@ -216,6 +220,7 @@ function ChatComponent({
     const formData = new FormData();
 
     formData.append("user_input", inputText || "");
+    formData.append("user_email", userEmail);
     formData.append("timestamp", getFormattedTimestamp());
     formData.append("session_id", sessionId);
     formData.append("token", token);
