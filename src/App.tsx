@@ -13,7 +13,7 @@ function App() {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    console.log("App Version: 1.0.3");
+    console.log("App Version: 1.0.4");
 
     dispatch(fetchClientConfig());
   }, []);

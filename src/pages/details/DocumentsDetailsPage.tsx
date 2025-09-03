@@ -53,7 +53,7 @@ const DocumentsDetailsPage = () => {
   const allDocuments = documents.data?.KnowledgeAssistantInformationFrontend;
 
   const documentToEdit: DocumentData | undefined = allDocuments?.find(
-    (d) => d.document_name === documentName && d.version === +version,
+    (d) => d.document_name === documentName && +d.version === +version,
   );
 
   const tags: string[] = documentToEdit?.tags ?? [];
@@ -95,6 +95,11 @@ const DocumentsDetailsPage = () => {
       return;
     }
 
+    // Filter: Only add new tags that were inserted into the document
+    const tagsToCreate = newTagsToCreate.filter(({ name }) =>
+      updatedDocument.tags.includes(name),
+    );
+
     // Api call: Save New Tags and Save Document
     const body = new FormData();
 
@@ -103,7 +108,7 @@ const DocumentsDetailsPage = () => {
     body.append("timestamp", getFormattedTimestamp());
     body.append(
       "TagsReferenceDataFrontend",
-      JSON.stringify(newTagsToCreate.length > 0 ? [...newTagsToCreate] : []),
+      JSON.stringify(tagsToCreate.length > 0 ? [...tagsToCreate] : []),
     );
     body.append(
       "KnowledgeAssistantInformationFrontend",

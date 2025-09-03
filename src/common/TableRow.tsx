@@ -52,10 +52,9 @@ const TableRow = ({
     status,
   } = data;
 
-  const summary =
-    summarization.length <= 100
-      ? summarization
-      : summarization.substring(0, 100) + "...";
+  const summ = summarization ?? "";
+
+  const summary = summ.length <= 100 ? summ : summ.substring(0, 100) + "...";
 
   const docInfo =
     documentInformation.length <= 100
