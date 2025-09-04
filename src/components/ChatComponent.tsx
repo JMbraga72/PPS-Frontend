@@ -27,8 +27,11 @@ import { BACKEND_URL } from "../constants";
 import { useMsal } from "@azure/msal-react";
 import { Message } from "../models/Message";
 import { OutputType } from "../models/OutputType";
-import FormComponent from "./FormComponent";
-import { response } from "../message-form-example";
+import FormComponent from "./form/FormComponent";
+import { formResponseExample } from "../responses/message-form-example";
+import { formRateOrderResponseExample } from "../responses/form-rate-questions-example";
+import FormRateOrderComponent from "./form/FormRateOrderComponent";
+import { formChooseAnswerExample } from "../responses/form-choose-answer-example";
 
 interface ChatComponentProps {
   inputEnable: boolean;
@@ -76,23 +79,47 @@ function ChatComponent({
   const isPlayingRef = useRef<boolean>(false);
 
   // FormComponent Test
-  // useEffect(() => {
-  //   const message = { ...response };
+  useEffect(() => {
+    const formResponse: any = { ...formResponseExample };
+    const formChooseOptionsResponse: any = { ...formChooseAnswerExample };
+    const formRateOrderResponse: any = { ...formRateOrderResponseExample };
 
-  //   setMessages([
-  //     {
-  //       messageId: "",
-  //       text: "",
-  //       files: [],
-  //       images: [],
-  //       sender: "bot",
-  //       output_type: message.output_type,
-  //       form_output: message.form_output,
-  //       orch_config_id: "",
-  //       orch_config_key: "",
-  //     },
-  //   ]);
-  // }, []);
+    setMessages([
+      {
+        messageId: "",
+        text: "",
+        files: [],
+        images: [],
+        sender: "bot",
+        output_type: formResponse.output_type,
+        form_data: formResponse.form_data,
+        orch_config_id: "",
+        orch_config_key: "",
+      },
+      {
+        messageId: "",
+        text: "",
+        files: [],
+        images: [],
+        sender: "bot",
+        output_type: formChooseOptionsResponse.output_type,
+        form_data: formChooseOptionsResponse.form_data,
+        orch_config_id: "",
+        orch_config_key: "",
+      },
+      {
+        messageId: "",
+        text: "",
+        files: [],
+        images: [],
+        sender: "bot",
+        output_type: formRateOrderResponse.output_type,
+        form_data: formRateOrderResponse.form_data,
+        orch_config_id: "",
+        orch_config_key: "",
+      },
+    ]);
+  }, []);
 
   useEffect(() => {
     if (accounts.length === 0) {
@@ -271,7 +298,7 @@ function ChatComponent({
     setUploadedImages([]);
     setImagePreviews([]);
     setInputEnable(false);
-    await fetchMessage(formData);
+    //await fetchMessage(formData);
   };
 
   // Function to get the correct Azure voice for the selected language
@@ -581,7 +608,7 @@ function ChatComponent({
       "orch_config_key",
       activedPlugin?.PluginKeys.orch_config_key ?? ""
     );
-    fetchMessage(formData);
+    //fetchMessage(formData);
 
     console.log("Actived Plugin do useEffect do chatbot", formData);
     console.log("Session expired state at beginning", isSessionExpired);
@@ -777,6 +804,18 @@ function ChatComponent({
           if (message.output_type === OutputType.Form) {
             return (
               <FormComponent
+                activedPlugin={activedPlugin}
+                sessionId={sessionId}
+                token={token}
+                selectedLanguage={selectedLanguage}
+                message={message}
+              />
+            );
+          }
+
+          if (message.output_type === OutputType.FormRateOrder) {
+            return (
+              <FormRateOrderComponent
                 activedPlugin={activedPlugin}
                 sessionId={sessionId}
                 token={token}

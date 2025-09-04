@@ -1,8 +1,8 @@
 import { FiSend } from "react-icons/fi";
-import { Message } from "../models/Message";
+import { Message } from "../../models/Message";
 import { useState } from "react";
-import { PluginMeta } from "../models/requests/PluginApi";
-import { BACKEND_URL } from "../constants";
+import { PluginMeta } from "../../models/requests/PluginApi";
+import { BACKEND_URL } from "../../constants";
 import axios from "axios";
 
 interface FormComponentProps {
@@ -20,14 +20,20 @@ const FormComponent = ({
   token,
   selectedLanguage,
 }: FormComponentProps) => {
-  const questions: string[] = message.form_output ?? [];
+  const formData = message.form_data ?? {};
 
-  const [answers, setAnswers] = useState<string[]>(questions.map((_) => ""));
+  const title = message.form_data?.text ?? "No title";
 
-  const disabled: boolean = answers.some((a) => !a);
+  const questions = formData.form_output.questions ?? [];
+
+  const [userAnswers, setUserAnswers] = useState<string[]>(
+    questions.map((_: any) => "")
+  );
+
+  const disabled: boolean = userAnswers.some((a) => !a);
 
   const onInputChange = (value: string, index: number) => {
-    setAnswers((prev) => {
+    setUserAnswers((prev) => {
       const toRet = [...prev];
       toRet[index] = value;
       return toRet;
@@ -35,7 +41,7 @@ const FormComponent = ({
   };
 
   const onSubmitClick = async () => {
-    if (!activedPlugin) {
+    if (!activedPlugin || disabled) {
       return;
     }
 
@@ -54,7 +60,7 @@ const FormComponent = ({
       "orch_config_key",
       activedPlugin?.PluginKeys.orch_config_key ?? ""
     );
-    formData.append("form_input", JSON.stringify(answers));
+    formData.append("form_input", JSON.stringify(userAnswers));
 
     try {
       const response = await axios.post(`${BACKEND_URL}/message`, formData, {
@@ -73,14 +79,34 @@ const FormComponent = ({
 
   return (
     <div className="flex flex-col m-2 rounded-3xl shadow-md border p-2">
-      {questions.map((question, index) => {
+      <p className="self-start m-2">
+        <b>{title}</b>
+      </p>
+      {questions.map(({ question, answers }: any, index: number) => {
         return (
-          <div className="text-left my-2 mx-3 flex flex-col gap-1">
-            {question}
-            <textarea
-              className="border p-1"
-              onChange={(e) => onInputChange(e.target.value, index)}
-            />
+          <div
+            className="text-left my-2 mx-3 flex flex-col gap-1"
+            key={"div" + question}
+          >
+            <p>{question}</p>
+
+            {answers.length === 0 && (
+              <textarea
+                className="border p-1"
+                onChange={(e) => onInputChange(e.target.value, index)}
+              />
+            )}
+
+            {answers.length > 0 && (
+              <div className="flex flex-col">
+                {answers.map((answer: string) => (
+                  <div className="flex gap-2">
+                    <input type="radio" value={answer} />
+                    <label>{answer}</label>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         );
       })}

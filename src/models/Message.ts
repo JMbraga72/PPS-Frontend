@@ -6,7 +6,7 @@ export interface Message {
   sender: "user" | "bot" | "websocket";
   agent?: string;
   output_type: string;
-  form_output?: string[];
+  form_data?: any;
   orch_config_id: string | undefined;
   orch_config_key: string | undefined;
 }

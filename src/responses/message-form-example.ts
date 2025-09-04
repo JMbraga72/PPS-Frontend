@@ -1,4 +1,4 @@
-export const response = {
+export const formResponseExample = {
   id: "1d2581ba-2d12-47ec-8d7a-9fcea199c527-ConversationalAIConfig",
   token: "",
   auth_flag: "AUTHENTICATION_SUCCESS",
@@ -12,5 +12,14 @@ export const response = {
   RAG_flag: "",
   end_chat: "",
   output_type: "form",
-  form_output: ["Question 1?", "Question 2?", "Question 3?"],
+  form_data: {
+    text: "Please fill the answers to these questions",
+    form_output: {
+      questions: [
+        { question: "Question Nr 1?", answers: [] },
+        { question: "Question Nr 2?", answers: [] },
+        { question: "Question Nr 3?", answers: [] },
+      ],
+    },
+  },
 };

@@ -13,8 +13,11 @@
   "dependencies": {
     "@azure/msal-browser": "^4.15.0",
     "@azure/msal-react": "^3.0.15",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@fancyapps/ui": "^5.0.36",
     "@fluentui/react-icons": "^2.0.264",
+    "@mui/material": "^7.3.2",
     "@testing-library/react": "^16.2.0",
     "axios": "^1.11.0",
     "country-flag-icons": "^1.5.14",
