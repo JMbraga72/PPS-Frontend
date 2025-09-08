@@ -102,8 +102,11 @@ function AssistenteVirtual() {
     formData.append("setup_api_config_id", "5");
     formData.append("setup_api_config_key", "setup-api-experts-test");
 
+    const url = `${BACKEND_URL}/setup_api`;
+    console.log("Sending http request to: ", url);
+
     try {
-      const response = await axios.post(`${BACKEND_URL}/setup_api`, formData);
+      const response = await axios.post(url, formData);
 
       var plugins = response.data;
 
