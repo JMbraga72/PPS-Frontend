@@ -1,10 +1,10 @@
 import { FiSend } from "react-icons/fi";
 import { Message } from "../../models/Message";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PluginMeta } from "../../models/requests/PluginApi";
 import { BACKEND_URL } from "../../constants";
 import axios from "axios";
-import { getQuestionsModified } from "./helpers";
+import { getQuestionsModified, processUserAnswers } from "./helpers";
 import { Question } from "../../models/Question";
 import RadioGroupComponent from "./RadioGroupComponent";
 import { UserAnswer } from "../../models/UserAnswer";
@@ -34,15 +34,20 @@ const FormComponent = ({
   );
 
   const [userAnswers, setUserAnswers] = useState<UserAnswer[]>(
-    questions.map((_: any) => ({ id: "", response: "" }))
+    questions.map((_: any) => ({ id: "", question: "", response: "" }))
   );
 
   const disabled: boolean = userAnswers.some((a) => !a);
 
-  const onInputChange = (id: string, index: number, value: string) => {
+  const onInputChange = (
+    id: string,
+    question: string,
+    index: number,
+    value: string
+  ) => {
     setUserAnswers((prev) => {
       const toRet = [...prev];
-      toRet[index] = { id, response: value };
+      toRet[index] = { id, question, response: value };
       return toRet;
     });
   };
@@ -57,7 +62,6 @@ const FormComponent = ({
     formData.append("session_id", sessionId);
     formData.append("token", token);
     formData.append("language", selectedLanguage);
-    formData.append("body", "");
     formData.append("timestamp", getFormattedTimestamp());
     formData.append(
       "orch_config_id",
@@ -67,7 +71,10 @@ const FormComponent = ({
       "orch_config_key",
       activedPlugin?.PluginKeys.orch_config_key ?? ""
     );
-    formData.append("form_input", JSON.stringify(userAnswers));
+    formData.append(
+      "form_input",
+      JSON.stringify(processUserAnswers(userAnswers))
+    );
 
     try {
       const response = await axios.post(`${BACKEND_URL}/message`, formData, {
@@ -85,22 +92,27 @@ const FormComponent = ({
   const buttonClassName = `h-8 w-8 rounded-full ${disabled ? "bg-neutral-700" : "bg-black"} text-white hover:bg-neutral-700 dark:bg-white dark:text-black dark:hover:bg-neutral-300`;
 
   return (
-    <div className="flex flex-col m-2 rounded-3xl shadow-md border p-2">
-      <p className="self-start m-2">
+    <div className="flex flex-col m-2 rounded-3xl shadow-md border p-2 items-start">
+      <p className="m-2">
         <b>{title}</b>
       </p>
+
       {questions.map(({ id, question, answers }: Question, index: number) => {
         return (
           <div
             className="text-left my-2 mx-3 flex flex-col gap-1"
             key={"div" + question}
           >
-            <p>{question}</p>
+            <p>
+              {index + 1}. {question}
+            </p>
 
             {answers.length === 0 && (
               <textarea
                 className="border p-1"
-                onChange={(e) => onInputChange(id, index, e.target.value)}
+                onChange={(e) =>
+                  onInputChange(id, question, index, e.target.value)
+                }
               />
             )}
 
@@ -109,6 +121,7 @@ const FormComponent = ({
                 key={`question-${id}`}
                 id={id}
                 questionIndex={index}
+                question={question}
                 answers={answers}
                 onChange={onInputChange}
               />
@@ -119,7 +132,10 @@ const FormComponent = ({
 
       <div className="flex justify-end m-2">
         <button className={buttonClassName} disabled={disabled}>
-          <FiSend className={"h-5 w-7 rotate-45 rounded-full"} />
+          <FiSend
+            className={"h-5 w-7 rotate-45 rounded-full"}
+            onClick={onSubmitClick}
+          />
         </button>
       </div>
     </div>

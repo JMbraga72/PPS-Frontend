@@ -3,11 +3,22 @@ import { useState } from "react";
 
 interface RatingComponentProps {
   id: string;
+  question: string;
   index: number;
-  setAnswer: (id: string, index: number, rate: string) => void;
+  setAnswer: (
+    id: string,
+    question: string,
+    index: number,
+    rate: string
+  ) => void;
 }
 
-const RatingComponent = ({ id, index, setAnswer }: RatingComponentProps) => {
+const RatingComponent = ({
+  id,
+  question,
+  index,
+  setAnswer,
+}: RatingComponentProps) => {
   const [value, setValue] = useState(0);
 
   return (
@@ -16,7 +27,7 @@ const RatingComponent = ({ id, index, setAnswer }: RatingComponentProps) => {
       value={value}
       onChange={(_, newValue) => {
         setValue(newValue ? newValue : 0);
-        setAnswer(id, index, newValue?.toString() ?? "");
+        setAnswer(id, question, index, newValue?.toString() ?? "");
       }}
     />
   );

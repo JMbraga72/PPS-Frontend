@@ -1,5 +1,5 @@
 export interface Message {
-  messageId: string; // ID da Mensagem
+  message_id: string; // ID da Mensagem
   text: string;
   files: File[];
   images: string[];

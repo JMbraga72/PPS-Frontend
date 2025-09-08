@@ -3,9 +3,12 @@ import { Message } from "../../models/Message";
 import { PluginMeta } from "../../models/requests/PluginApi";
 import { useState } from "react";
 import RatingComponent from "./RatingComponent";
-import { getQuestionsModified } from "./helpers";
+import { getQuestionsModified, processUserAnswers } from "./helpers";
 import { Question } from "../../models/Question";
 import { UserAnswer } from "../../models/UserAnswer";
+import { getFormattedTimestamp } from "../helpers";
+import { BACKEND_URL } from "../../constants";
+import axios from "axios";
 
 interface FormRateOrderComponentProps {
   message: Message;
@@ -29,7 +32,7 @@ const FormRateOrderComponent = ({
   const questions = getQuestionsModified(formData.form_output.questions);
 
   const [userAnswers, setUserAnswers] = useState<UserAnswer[]>(
-    questions.map((_: any) => ({ id: "", response: "" }))
+    questions.map((_: any) => ({ id: "", question: "", response: "" }))
   );
 
   const [error, setError] = useState("");
@@ -38,12 +41,50 @@ const FormRateOrderComponent = ({
 
   const buttonClassName = `h-8 w-8 rounded-full ${disabled ? "bg-neutral-700" : "bg-black"} text-white hover:bg-neutral-700 dark:bg-white dark:text-black dark:hover:bg-neutral-300`;
 
-  const setRatingAnswer = (id: string, index: number, rate: string) => {
+  const setRatingAnswer = (
+    id: string,
+    question: string,
+    index: number,
+    rate: string
+  ) => {
     setUserAnswers((prev) => {
       const result = [...prev];
-      result[index] = { id, response: rate };
+      result[index] = { id, question, response: rate };
       return result;
     });
+  };
+
+  const sendDataToBackend = async () => {
+    const formData = new FormData();
+
+    formData.append("session_id", sessionId);
+    formData.append("token", token);
+    formData.append("language", selectedLanguage);
+    formData.append("timestamp", getFormattedTimestamp());
+    formData.append(
+      "orch_config_id",
+      activedPlugin?.PluginKeys.orch_config_id ?? ""
+    );
+    formData.append(
+      "orch_config_key",
+      activedPlugin?.PluginKeys.orch_config_key ?? ""
+    );
+    formData.append(
+      "form_input",
+      JSON.stringify(processUserAnswers(userAnswers))
+    );
+
+    try {
+      const response = await axios.post(`${BACKEND_URL}/message`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          "Access-Control-Allow-Origin": "*", // WARNING -> THIS MUST HAVE THE URL/message OF THE ORCHESTRATOR. ELSE IT MIGHT BE PRONE TO ERRORS.
+        },
+        timeout: 10000000,
+      });
+    } catch (error) {
+      console.error("Error on Posting to /message:", error);
+    }
   };
 
   const onSendClick = () => {
@@ -55,11 +96,14 @@ const FormRateOrderComponent = ({
       new Set(userAnswers).size !== userAnswers.length;
 
     if (hasDuplicateRates()) {
-      setError("Duplicated Values");
+      setError(
+        "There is answers with same order. Please select distinct answers."
+      );
       return;
     }
 
     setError("");
+    sendDataToBackend();
   };
 
   return (
@@ -74,6 +118,7 @@ const FormRateOrderComponent = ({
             <p>{question}</p>
             <RatingComponent
               id={id}
+              question={question}
               index={index}
               setAnswer={setRatingAnswer}
             />

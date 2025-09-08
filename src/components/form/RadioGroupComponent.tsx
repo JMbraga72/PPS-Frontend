@@ -5,13 +5,20 @@ import RadioGroup from "@mui/material/RadioGroup";
 
 interface RadioGroupComponentProps {
   id: string;
+  question: string;
   questionIndex: number;
   answers: string[];
-  onChange: (id: string, questionIndex: number, value: string) => void;
+  onChange: (
+    id: string,
+    question: string,
+    questionIndex: number,
+    value: string
+  ) => void;
 }
 
 const RadioGroupComponent = ({
   id,
+  question,
   questionIndex,
   answers,
   onChange,
@@ -29,7 +36,7 @@ const RadioGroupComponent = ({
               <Radio
                 size="small"
                 onChange={(event) =>
-                  onChange(id, questionIndex, event.target.value)
+                  onChange(id, question, questionIndex, event.target.value)
                 }
               />
             }

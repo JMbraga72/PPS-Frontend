@@ -79,47 +79,47 @@ function ChatComponent({
   const isPlayingRef = useRef<boolean>(false);
 
   // FormComponent Test
-  useEffect(() => {
-    const formResponse: any = { ...formResponseExample };
-    const formChooseOptionsResponse: any = { ...formChooseAnswerExample };
-    const formRateOrderResponse: any = { ...formRateOrderResponseExample };
+  // useEffect(() => {
+  //   const formResponse: any = { ...formResponseExample };
+  //   const formChooseOptionsResponse: any = { ...formChooseAnswerExample };
+  //   const formRateOrderResponse: any = { ...formRateOrderResponseExample };
 
-    setMessages([
-      {
-        messageId: "",
-        text: "",
-        files: [],
-        images: [],
-        sender: "bot",
-        output_type: formResponse.output_type,
-        form_data: formResponse.form_data,
-        orch_config_id: "",
-        orch_config_key: "",
-      },
-      {
-        messageId: "",
-        text: "",
-        files: [],
-        images: [],
-        sender: "bot",
-        output_type: formChooseOptionsResponse.output_type,
-        form_data: formChooseOptionsResponse.form_data,
-        orch_config_id: "",
-        orch_config_key: "",
-      },
-      {
-        messageId: "",
-        text: "",
-        files: [],
-        images: [],
-        sender: "bot",
-        output_type: formRateOrderResponse.output_type,
-        form_data: formRateOrderResponse.form_data,
-        orch_config_id: "",
-        orch_config_key: "",
-      },
-    ]);
-  }, []);
+  //   setMessages([
+  //     {
+  //       message_id: "",
+  //       text: "",
+  //       files: [],
+  //       images: [],
+  //       sender: "bot",
+  //       output_type: formResponse.output_type,
+  //       form_data: formResponse.form_data,
+  //       orch_config_id: "",
+  //       orch_config_key: "",
+  //     },
+  //     {
+  //       message_id: "",
+  //       text: "",
+  //       files: [],
+  //       images: [],
+  //       sender: "bot",
+  //       output_type: formChooseOptionsResponse.output_type,
+  //       form_data: formChooseOptionsResponse.form_data,
+  //       orch_config_id: "",
+  //       orch_config_key: "",
+  //     },
+  //     {
+  //       message_id: "",
+  //       text: "",
+  //       files: [],
+  //       images: [],
+  //       sender: "bot",
+  //       output_type: formRateOrderResponse.output_type,
+  //       form_data: formRateOrderResponse.form_data,
+  //       orch_config_id: "",
+  //       orch_config_key: "",
+  //     },
+  //   ]);
+  // }, []);
 
   useEffect(() => {
     if (accounts.length === 0) {
@@ -161,6 +161,8 @@ function ChatComponent({
 
       const messageId = response.data["message_id"];
       const userOutput = response.data["user_output"];
+      const messageType = response.data["output_type"];
+      const formDataResponse = response.data["form_data"];
 
       setSessionId(response.data.id);
 
@@ -170,13 +172,14 @@ function ChatComponent({
         setMessages((prevMessages) => [
           ...prevMessages,
           {
-            messageId: messageId,
+            message_id: messageId,
             text: userOutput,
             language: selectedLanguage,
             files: [],
             images: [],
             sender: "bot",
-            output_type: OutputType.Text,
+            output_type: messageType ? messageType : OutputType.Text,
+            form_data: formDataResponse ? formDataResponse : undefined,
             orch_config_id: pluginKeys.orch_config_id,
             orch_config_key: pluginKeys.orch_config_key,
           },
@@ -282,7 +285,7 @@ function ChatComponent({
     setMessages((prevMessages) => [
       ...prevMessages,
       {
-        messageId: "",
+        message_id: "",
         text: inputText,
         files: uploadedFiles,
         images: imagePreviews,
@@ -298,7 +301,7 @@ function ChatComponent({
     setUploadedImages([]);
     setImagePreviews([]);
     setInputEnable(false);
-    //await fetchMessage(formData);
+    await fetchMessage(formData);
   };
 
   // Function to get the correct Azure voice for the selected language
@@ -608,7 +611,7 @@ function ChatComponent({
       "orch_config_key",
       activedPlugin?.PluginKeys.orch_config_key ?? ""
     );
-    //fetchMessage(formData);
+    fetchMessage(formData);
 
     console.log("Actived Plugin do useEffect do chatbot", formData);
     console.log("Session expired state at beginning", isSessionExpired);
@@ -804,7 +807,7 @@ function ChatComponent({
           if (message.output_type === OutputType.Form) {
             return (
               <FormComponent
-                key={message.messageId}
+                key={message.message_id}
                 activedPlugin={activedPlugin}
                 sessionId={sessionId}
                 token={token}
@@ -817,7 +820,7 @@ function ChatComponent({
           if (message.output_type === OutputType.FormRateOrder) {
             return (
               <FormRateOrderComponent
-                key={message.messageId}
+                key={message.message_id}
                 activedPlugin={activedPlugin}
                 sessionId={sessionId}
                 token={token}
@@ -883,7 +886,7 @@ function ChatComponent({
                 {message.text &&
                   !(index === messages.length - 1 && !inputEnable) && (
                     <div
-                      key={message.messageId}
+                      key={message.message_id}
                       className={`flex ${message.sender === "user" ? "hidden" : "justify-start"}`}
                     >
                       {/* Feedback buttons */}
@@ -900,17 +903,17 @@ function ChatComponent({
                             onClick={() => {
                               console.log(
                                 "🎵 Play/Pause - message.id onClick:",
-                                message.messageId
+                                message.message_id
                               );
                               playChatbotResponse(
                                 message.text,
-                                message.messageId!
+                                message.message_id!
                               );
                             }}
                             className="flex items-center justify-center rounded-full w-5 h-5 mb-2 
                                     bg-black dark:bg-white text-neutral-200 dark:text-neutral-900 hover:bg-neutral-700 dark:hover:bg-neutral-300"
                           >
-                            {playingMessageId === message.messageId ? (
+                            {playingMessageId === message.message_id ? (
                               <FaPause className="w-[10px] h-[10px] ml-[1px]" />
                             ) : (
                               <FaPlay className="w-[10px] h-[10px] ml-[1px]" />
