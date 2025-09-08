@@ -156,7 +156,7 @@ function ChatComponent({
           "Content-Type": "multipart/form-data",
           "Access-Control-Allow-Origin": "*", // WARNING -> THIS MUST HAVE THE URL/message OF THE ORCHESTRATOR. ELSE IT MIGHT BE PRONE TO ERRORS.
         },
-        timeout: 10000000,
+        timeout: 10 * 60 * 1000,
       });
 
       const messageId = response.data["message_id"];
@@ -248,7 +248,7 @@ function ChatComponent({
 
   // Envio da mensagem
   const handleSend = async () => {
-    if (!inputText.trim()) {
+    if (!inputText.trim() && uploadedFiles.length === 0) {
       return;
     }
 
@@ -804,6 +804,7 @@ function ChatComponent({
           if (message.output_type === OutputType.Form) {
             return (
               <FormComponent
+                key={message.messageId}
                 activedPlugin={activedPlugin}
                 sessionId={sessionId}
                 token={token}
@@ -816,6 +817,7 @@ function ChatComponent({
           if (message.output_type === OutputType.FormRateOrder) {
             return (
               <FormRateOrderComponent
+                key={message.messageId}
                 activedPlugin={activedPlugin}
                 sessionId={sessionId}
                 token={token}

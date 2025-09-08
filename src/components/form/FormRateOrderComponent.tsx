@@ -1,8 +1,11 @@
 import { FiSend } from "react-icons/fi";
 import { Message } from "../../models/Message";
 import { PluginMeta } from "../../models/requests/PluginApi";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import RatingComponent from "./RatingComponent";
+import { getQuestionsModified } from "./helpers";
+import { Question } from "../../models/Question";
+import { UserAnswer } from "../../models/UserAnswer";
 
 interface FormRateOrderComponentProps {
   message: Message;
@@ -23,22 +26,22 @@ const FormRateOrderComponent = ({
 
   const title = message.form_data?.text ?? "No title";
 
-  const questions = formData.form_output?.questions ?? [];
+  const questions = getQuestionsModified(formData.form_output.questions);
 
-  const [answers, setAnswers] = useState<string[]>(
-    questions.map((_: any) => "")
+  const [userAnswers, setUserAnswers] = useState<UserAnswer[]>(
+    questions.map((_: any) => ({ id: "", response: "" }))
   );
 
   const [error, setError] = useState("");
 
-  const disabled: boolean = answers.some((a) => !a);
+  const disabled: boolean = userAnswers.some((a) => !a);
 
   const buttonClassName = `h-8 w-8 rounded-full ${disabled ? "bg-neutral-700" : "bg-black"} text-white hover:bg-neutral-700 dark:bg-white dark:text-black dark:hover:bg-neutral-300`;
 
-  const setRatingAnswer = (index: number, rate: string) => {
-    setAnswers((prev) => {
+  const setRatingAnswer = (id: string, index: number, rate: string) => {
+    setUserAnswers((prev) => {
       const result = [...prev];
-      result[index] = rate;
+      result[index] = { id, response: rate };
       return result;
     });
   };
@@ -48,7 +51,8 @@ const FormRateOrderComponent = ({
       return;
     }
 
-    const hasDuplicateRates = () => new Set(answers).size !== answers.length;
+    const hasDuplicateRates = () =>
+      new Set(userAnswers).size !== userAnswers.length;
 
     if (hasDuplicateRates()) {
       setError("Duplicated Values");
@@ -65,10 +69,14 @@ const FormRateOrderComponent = ({
       </p>
 
       <div className="flex flex-col px-4">
-        {questions.map(({ topic }: any, index: number) => (
-          <div key={"div" + topic} className="flex gap-2">
-            <p>{topic}</p>
-            <RatingComponent index={index} setAnswer={setRatingAnswer} />
+        {questions.map(({ id, question }: Question, index: number) => (
+          <div key={"div" + question} className="flex gap-2">
+            <p>{question}</p>
+            <RatingComponent
+              id={id}
+              index={index}
+              setAnswer={setRatingAnswer}
+            />
           </div>
         ))}
       </div>

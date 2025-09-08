@@ -99,8 +99,8 @@ function AssistenteVirtual() {
   const fetchPlugins = async () => {
     const formData = new FormData();
 
-    formData.append("setup_api_config_id", "100");
-    formData.append("setup_api_config_key", "setup-api-conversationalAI-test");
+    formData.append("setup_api_config_id", "5");
+    formData.append("setup_api_config_key", "setup-api-experts-test");
 
     try {
       const response = await axios.post(`${BACKEND_URL}/setup_api`, formData);

@@ -2,20 +2,21 @@ import Rating from "@mui/material/Rating";
 import { useState } from "react";
 
 interface RatingComponentProps {
+  id: string;
   index: number;
-  setAnswer: (index: number, rate: string) => void;
+  setAnswer: (id: string, index: number, rate: string) => void;
 }
 
-const RatingComponent = ({ index, setAnswer }: RatingComponentProps) => {
+const RatingComponent = ({ id, index, setAnswer }: RatingComponentProps) => {
   const [value, setValue] = useState(0);
 
   return (
     <Rating
       name={value > 0 ? "simple-controlled" : "no-value"}
       value={value}
-      onChange={(event, newValue) => {
+      onChange={(_, newValue) => {
         setValue(newValue ? newValue : 0);
-        setAnswer(index, newValue?.toString() ?? "");
+        setAnswer(id, index, newValue?.toString() ?? "");
       }}
     />
   );

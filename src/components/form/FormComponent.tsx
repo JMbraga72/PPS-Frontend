@@ -1,9 +1,14 @@
 import { FiSend } from "react-icons/fi";
 import { Message } from "../../models/Message";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PluginMeta } from "../../models/requests/PluginApi";
 import { BACKEND_URL } from "../../constants";
 import axios from "axios";
+import { getQuestionsModified } from "./helpers";
+import { Question } from "../../models/Question";
+import RadioGroupComponent from "./RadioGroupComponent";
+import { UserAnswer } from "../../models/UserAnswer";
+import { getFormattedTimestamp } from "../helpers";
 
 interface FormComponentProps {
   message: Message;
@@ -22,20 +27,22 @@ const FormComponent = ({
 }: FormComponentProps) => {
   const formData = message.form_data ?? {};
 
-  const title = message.form_data?.text ?? "No title";
+  const title = formData.text ?? "No title";
 
-  const questions = formData.form_output.questions ?? [];
+  const questions: Question[] = getQuestionsModified(
+    formData.form_output.questions
+  );
 
-  const [userAnswers, setUserAnswers] = useState<string[]>(
-    questions.map((_: any) => "")
+  const [userAnswers, setUserAnswers] = useState<UserAnswer[]>(
+    questions.map((_: any) => ({ id: "", response: "" }))
   );
 
   const disabled: boolean = userAnswers.some((a) => !a);
 
-  const onInputChange = (value: string, index: number) => {
+  const onInputChange = (id: string, index: number, value: string) => {
     setUserAnswers((prev) => {
       const toRet = [...prev];
-      toRet[index] = value;
+      toRet[index] = { id, response: value };
       return toRet;
     });
   };
@@ -82,7 +89,7 @@ const FormComponent = ({
       <p className="self-start m-2">
         <b>{title}</b>
       </p>
-      {questions.map(({ question, answers }: any, index: number) => {
+      {questions.map(({ id, question, answers }: Question, index: number) => {
         return (
           <div
             className="text-left my-2 mx-3 flex flex-col gap-1"
@@ -93,19 +100,18 @@ const FormComponent = ({
             {answers.length === 0 && (
               <textarea
                 className="border p-1"
-                onChange={(e) => onInputChange(e.target.value, index)}
+                onChange={(e) => onInputChange(id, index, e.target.value)}
               />
             )}
 
             {answers.length > 0 && (
-              <div className="flex flex-col">
-                {answers.map((answer: string) => (
-                  <div className="flex gap-2">
-                    <input type="radio" value={answer} />
-                    <label>{answer}</label>
-                  </div>
-                ))}
-              </div>
+              <RadioGroupComponent
+                key={`question-${id}`}
+                id={id}
+                questionIndex={index}
+                answers={answers}
+                onChange={onInputChange}
+              />
             )}
           </div>
         );
@@ -121,6 +127,3 @@ const FormComponent = ({
 };
 
 export default FormComponent;
-function getFormattedTimestamp(): string | Blob {
-  throw new Error("Function not implemented.");
-}

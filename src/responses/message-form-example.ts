@@ -15,11 +15,11 @@ export const formResponseExample = {
   form_data: {
     text: "Please fill the answers to these questions",
     form_output: {
-      questions: [
-        { question: "Question Nr 1?", answers: [] },
-        { question: "Question Nr 2?", answers: [] },
-        { question: "Question Nr 3?", answers: [] },
-      ],
+      questions: {
+        "1": { question: "Question Nr 1?", answers: [] },
+        "2": { question: "Question Nr 2?", answers: [] },
+        "3": { question: "Question Nr 3?", answers: [] },
+      },
     },
   },
 };
