@@ -86,7 +86,8 @@ function ChatComponent({
 
   //   setMessages([
   //     {
-  //       message_id: "",
+  //       id: "",
+  //       message_id: "1",
   //       text: "",
   //       files: [],
   //       images: [],
@@ -97,7 +98,8 @@ function ChatComponent({
   //       orch_config_key: "",
   //     },
   //     {
-  //       message_id: "",
+  //       id: "",
+  //       message_id: "2",
   //       text: "",
   //       files: [],
   //       images: [],
@@ -108,7 +110,8 @@ function ChatComponent({
   //       orch_config_key: "",
   //     },
   //     {
-  //       message_id: "",
+  //       id: "",
+  //       message_id: "3",
   //       text: "",
   //       files: [],
   //       images: [],
@@ -159,8 +162,6 @@ function ChatComponent({
         timeout: 10 * 60 * 1000,
       });
 
-      const messageId = response.data["message_id"];
-      const userOutput = response.data["user_output"];
       const messageType = response.data["output_type"];
       const formDataResponse = response.data["form_data"];
 
@@ -172,8 +173,9 @@ function ChatComponent({
         setMessages((prevMessages) => [
           ...prevMessages,
           {
-            message_id: messageId,
-            text: userOutput,
+            id: response.data["id"],
+            message_id: response.data["message_id"],
+            text: response.data["user_output"],
             language: selectedLanguage,
             files: [],
             images: [],
@@ -285,6 +287,7 @@ function ChatComponent({
     setMessages((prevMessages) => [
       ...prevMessages,
       {
+        id: "",
         message_id: "",
         text: inputText,
         files: uploadedFiles,
@@ -735,6 +738,26 @@ function ChatComponent({
   //     return () => clearInterval(fakeWebSocket);
   // }, []);
 
+  const onFormSubmit = (formInput: string) => {
+    const formData = new FormData();
+
+    formData.append("session_id", sessionId);
+    formData.append("token", token);
+    formData.append("language", selectedLanguage);
+    formData.append("timestamp", getFormattedTimestamp());
+    formData.append(
+      "orch_config_id",
+      activedPlugin?.PluginKeys.orch_config_id ?? ""
+    );
+    formData.append(
+      "orch_config_key",
+      activedPlugin?.PluginKeys.orch_config_key ?? ""
+    );
+    formData.append("form_input", formInput);
+
+    fetchMessage(formData);
+  };
+
   return (
     <div className="flex h-full flex-col rounded-lg bg-white dark:bg-neutral-800">
       {/* Scroll-bar do chat */}
@@ -808,11 +831,8 @@ function ChatComponent({
             return (
               <FormComponent
                 key={message.message_id}
-                activedPlugin={activedPlugin}
-                sessionId={sessionId}
-                token={token}
-                selectedLanguage={selectedLanguage}
                 message={message}
+                onSendClick={onFormSubmit}
               />
             );
           }
@@ -821,11 +841,8 @@ function ChatComponent({
             return (
               <FormRateOrderComponent
                 key={message.message_id}
-                activedPlugin={activedPlugin}
-                sessionId={sessionId}
-                token={token}
-                selectedLanguage={selectedLanguage}
                 message={message}
+                onSendClick={onFormSubmit}
               />
             );
           }

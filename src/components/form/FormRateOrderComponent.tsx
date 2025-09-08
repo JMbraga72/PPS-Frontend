@@ -1,29 +1,19 @@
 import { FiSend } from "react-icons/fi";
 import { Message } from "../../models/Message";
-import { PluginMeta } from "../../models/requests/PluginApi";
 import { useState } from "react";
 import RatingComponent from "./RatingComponent";
 import { getQuestionsModified, processUserAnswers } from "./helpers";
 import { Question } from "../../models/Question";
 import { UserAnswer } from "../../models/UserAnswer";
-import { getFormattedTimestamp } from "../helpers";
-import { BACKEND_URL } from "../../constants";
-import axios from "axios";
 
 interface FormRateOrderComponentProps {
   message: Message;
-  activedPlugin: PluginMeta | null;
-  sessionId: string;
-  token: string;
-  selectedLanguage: string;
+  onSendClick: (formInput: string) => void;
 }
 
 const FormRateOrderComponent = ({
   message,
-  activedPlugin,
-  sessionId,
-  token,
-  selectedLanguage,
+  onSendClick,
 }: FormRateOrderComponentProps) => {
   const formData = message.form_data ?? {};
 
@@ -37,7 +27,11 @@ const FormRateOrderComponent = ({
 
   const [error, setError] = useState("");
 
-  const disabled: boolean = userAnswers.some((a) => !a);
+  const disabled: boolean = userAnswers.some(
+    (userAnswer) => !userAnswer.response
+  );
+
+  const [dataHasBeenSent, setDataHasBeenSent] = useState(false);
 
   const buttonClassName = `h-8 w-8 rounded-full ${disabled ? "bg-neutral-700" : "bg-black"} text-white hover:bg-neutral-700 dark:bg-white dark:text-black dark:hover:bg-neutral-300`;
 
@@ -54,40 +48,7 @@ const FormRateOrderComponent = ({
     });
   };
 
-  const sendDataToBackend = async () => {
-    const formData = new FormData();
-
-    formData.append("session_id", sessionId);
-    formData.append("token", token);
-    formData.append("language", selectedLanguage);
-    formData.append("timestamp", getFormattedTimestamp());
-    formData.append(
-      "orch_config_id",
-      activedPlugin?.PluginKeys.orch_config_id ?? ""
-    );
-    formData.append(
-      "orch_config_key",
-      activedPlugin?.PluginKeys.orch_config_key ?? ""
-    );
-    formData.append(
-      "form_input",
-      JSON.stringify(processUserAnswers(userAnswers))
-    );
-
-    try {
-      const response = await axios.post(`${BACKEND_URL}/message`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          "Access-Control-Allow-Origin": "*", // WARNING -> THIS MUST HAVE THE URL/message OF THE ORCHESTRATOR. ELSE IT MIGHT BE PRONE TO ERRORS.
-        },
-        timeout: 10000000,
-      });
-    } catch (error) {
-      console.error("Error on Posting to /message:", error);
-    }
-  };
-
-  const onSendClick = () => {
+  const onSubmitClick = () => {
     if (disabled) {
       return;
     }
@@ -103,7 +64,11 @@ const FormRateOrderComponent = ({
     }
 
     setError("");
-    sendDataToBackend();
+
+    const formInput = JSON.stringify(processUserAnswers(userAnswers));
+
+    onSendClick(formInput);
+    setDataHasBeenSent(true);
   };
 
   return (
@@ -126,14 +91,17 @@ const FormRateOrderComponent = ({
         ))}
       </div>
 
-      <div className={`flex m-2 ${error ? "justify-between" : "justify-end"}`}>
+      <div className={`flex m-2 ${error ? "justify-between" : "self-end"}`}>
         {error ? <p className="text-[#d32f2f] px-2">{error}</p> : null}
-        <button className={buttonClassName} disabled={disabled}>
-          <FiSend
-            className={"h-5 w-7 rotate-45 rounded-full"}
-            onClick={onSendClick}
-          />
-        </button>
+        {!dataHasBeenSent && (
+          <button className={buttonClassName} disabled={disabled}>
+            <FiSend
+              className={"h-5 w-7 rotate-45 rounded-full"}
+              onClick={onSubmitClick}
+            />
+          </button>
+        )}
+        {dataHasBeenSent && <p>Form data has been sent!</p>}
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { LanguageProvider } from "./components/LanguageContext";
 
 function App() {
   useEffect(() => {
-    console.log("App version: 1.0.2");
+    console.log("App version: 1.0.3");
 
     const fetchApiData = async () => {
       try {
