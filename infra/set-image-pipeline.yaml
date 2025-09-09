@@ -7,7 +7,7 @@ parameters:
     default: ""
   - name: webAppName
     type: string
-    default: "wap-bke-dev-frc02"
+    default: "wap-fte-dev-frc02"
 
 variables:
   containerRegistry: "acrshdhubfrc01.azurecr.io"

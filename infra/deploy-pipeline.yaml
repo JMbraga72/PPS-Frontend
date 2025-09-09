@@ -13,10 +13,10 @@ variables:
 
   #WebApp Variables
   azureServiceConnection: "azure-rm-devops-pps"
-  DEVwebAppName: "wap-bke-dev-frc02"
-  QUAwebAppName: "wap-bke-qua-frc02"
+  DEVwebAppName: "wap-fte-dev-frc02"
+  QUAwebAppName: "wap-fte-qua-frc02"
   PRDwebAppName:
-    "wap-bke-prd-frc02"
+    "wap-fte-prd-frc02"
 
     # Agent VM image name
   vmImageName: "ubuntu-latest"
