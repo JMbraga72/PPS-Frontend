@@ -1,0 +1,91 @@
+trigger: none
+
+pool:
+  vmImage: "ubuntu-latest"
+
+variables:
+  # Container registry service connection established during pipeline creation
+  dockerRegistryServiceConnection: "PPS Push ACR"
+  imageRepository: "pps-frontend"
+  containerRegistry: "acrshdhubfrc01.azurecr.io"
+  dockerfilePath: "$(Build.SourcesDirectory)/dockerfile"
+  tag: $[format('{0:yyyyMMddHHmmss}', pipeline.startTime)]
+
+  #WebApp Variables
+  azureServiceConnection: "azure-rm-devops-pps"
+  DEVwebAppName: "wap-fte-dev-frc01"
+  QUAwebAppName: "wap-fte-qua-frc01"
+  PRDwebAppName:
+    "wap-fte-prd-frc01"
+
+    # Agent VM image name
+  vmImageName: "ubuntu-latest"
+
+stages:
+  - stage: BuildDeployDEV
+    displayName: Build & Deploy DEV
+    jobs:
+      - job: BuildDeployDEV
+        displayName: BuildDeployDEV
+        pool:
+          vmImage: $(vmImageName)
+        steps:
+          - task: Docker@2
+            displayName: "Build and push an image to container registry"
+            inputs:
+              command: buildAndPush
+              repository: $(imageRepository)
+              dockerfile: $(dockerfilePath)
+              containerRegistry: $(dockerRegistryServiceConnection)
+              tags: |
+                deploy-$(tag)
+
+                    # -----------------------
+          # Deploy to DEV
+          # -----------------------
+          - task: AzureWebAppContainer@1
+            displayName: "Deploy Docker to DEV"
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              appName: $(DEVwebAppName)
+              containers: $(containerRegistry)/$(imageRepository):deploy-$(tag)
+
+  # -----------------------
+  # Deploy to QUA
+  # -----------------------
+  - stage: DeployQUA
+    displayName: "Deploy QUA"
+    dependsOn: BuildDeployDEV
+    jobs:
+      - deployment: DeployQUA
+        environment: "PPS_QUA"
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebAppContainer@1
+                  displayName: Deploy Docker to QUA
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    appName: $(QUAwebAppName)
+                    containers: $(containerRegistry)/$(imageRepository):deploy-$(tag)
+
+  # -----------------------
+  # Deploy to PRD
+  # -----------------------
+  - stage: DeployPRD
+    displayName: "Deploy PRD"
+    dependsOn: DeployQUA
+    jobs:
+      - deployment: DeployPRD
+        environment: "PPS_PRD"
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebAppContainer@1
+                  displayName: Deploy Docker to PRD
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    appName: $(PRDwebAppName)
+                    containers: $(containerRegistry)/$(imageRepository):deploy-$(tag)
