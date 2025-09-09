@@ -11,7 +11,7 @@ export const formRateOrderResponseExample = {
   ],
   RAG_flag: "",
   end_chat: "",
-  output_type: "form_rate_order",
+  output_type: "form",
   form_data: {
     text: "Based on the forms you just completed, please select the top territories (Minimum 1, Maximum 5) that you would be most comfortable to share your lived experience and expertise on. Please put them in order of priority.",
     form_output: {
