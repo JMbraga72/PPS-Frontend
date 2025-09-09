@@ -1,0 +1,32 @@
+# azure-pipelines-set-webapp-image.yml
+trigger: none # manual run only
+
+parameters:
+  - name: tag
+    type: string
+    default: ""
+  - name: webAppName
+    type: string
+    default: "wap-bke-dev-frc02"
+
+variables:
+  containerRegistry: "acrshdhubfrc01.azurecr.io"
+  imageRepository: "PPS-FrontEnd-HumanInteraction"
+  azureServiceConnection: "azure-rm-devops-pps"
+
+stages:
+  - stage: Deploy
+    displayName: Deploy Container Image
+    jobs:
+      - job: DeployImage
+        displayName: Deploy Image
+        pool:
+          vmImage: "ubuntu-latest"
+        steps:
+          # Deploy the container image
+          - task: AzureWebAppContainer@1
+            displayName: "Deploy Docker image to Web App"
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              appName: ${{ parameters.webAppName }}
+              containers: $(containerRegistry)/$(imageRepository):${{ parameters.tag }}
