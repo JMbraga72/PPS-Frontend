@@ -6,14 +6,12 @@ import { DocumentFilters } from "../../models/DocumentFilters";
 import TableFilters from "./components/TableFilters";
 import DocumentTable from "./components/DocumentTable";
 import ApproveAllDocumentsModal from "../../components/modal/ApproveAllDocumentsModal";
-import {
-  APPROVED_DOCUMENT,
-  NOT_APPROVED_DOCUMENT,
-} from "../../models/DocumentApprove";
+import { APPROVED_DOCUMENT } from "../../models/DocumentApprove";
 import {
   ALL_DOCUMENTS_HAVE_BEEN_APPROVED_SUCCESS_MESSAGE,
   DOCUMENT_ALREADY_BEEN_APPROVED_WARN_MESSAGE,
   ERROR_TRYING_TO_SAVE_MULTIPLE_DOCUMENTS,
+  MAXIMUM_DOCUMENTS_TO_APPROVE,
 } from "../../messages/toast-messages";
 import { IoMdRefreshCircle as RefreshButton } from "react-icons/io";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -25,6 +23,8 @@ import { getFormattedTimestamp } from "./helpers/document-page-helper-functions"
 import { requestSetupApi } from "../../redux/api/requestSetupApi";
 import { Plugin } from "../../redux/models/SetupApiResponse";
 import DocumentData from "../../models/DocumentData";
+
+const MAX_DOCUMENTS_TO_APPROVE = 20;
 
 const enabledClassName =
   "mx-4 rounded-3xl w-[100px] bg-[#298F6D] px-4 py-2 text-white hover:bg-green-700 hover:font-bold";
@@ -148,8 +148,13 @@ const DocumentsPage = () => {
     }
 
     const docs: DocumentData[] = documents.filter(
-      (d) => d.isChecked && d.status === NOT_APPROVED_DOCUMENT,
+      (d) => d.isChecked && d.status !== APPROVED_DOCUMENT,
     );
+
+    if (docs.length > MAX_DOCUMENTS_TO_APPROVE) {
+      toast.warn(MAXIMUM_DOCUMENTS_TO_APPROVE);
+      return;
+    }
 
     if (docs.length === 0) {
       toast.warn(DOCUMENT_ALREADY_BEEN_APPROVED_WARN_MESSAGE);
@@ -230,7 +235,7 @@ const DocumentsPage = () => {
         <DocumentTable documents={documents} currentFilter={currentFilter} />
       )}
 
-      {hasError && (
+      {hasError && documents.length === 0 && (
         <div className="mt-2 flex justify-center text-red-700">
           {documentsState.error}
         </div>
