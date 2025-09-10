@@ -4,7 +4,6 @@ import { toast } from "react-toastify";
 import Button from "../../common/Button";
 import { DocumentFilters } from "../../models/DocumentFilters";
 import TableFilters from "./components/TableFilters";
-import DocumentTable from "./components/DocumentTable";
 import ApproveAllDocumentsModal from "../../components/modal/ApproveAllDocumentsModal";
 import { APPROVED_DOCUMENT } from "../../models/DocumentApprove";
 import {
@@ -14,7 +13,6 @@ import {
   MAXIMUM_DOCUMENTS_TO_APPROVE,
 } from "../../messages/toast-messages";
 import { IoMdRefreshCircle as RefreshButton } from "react-icons/io";
-import CircularProgress from "@mui/material/CircularProgress";
 import { fetchDocuments } from "../../redux/api/fetchDocuments";
 import { RootState } from "../../redux/store/app.redux.store";
 import { useAppDispatch } from "../../hooks";
@@ -23,6 +21,7 @@ import { getFormattedTimestamp } from "./helpers/document-page-helper-functions"
 import { requestSetupApi } from "../../redux/api/requestSetupApi";
 import { Plugin } from "../../redux/models/SetupApiResponse";
 import DocumentData from "../../models/DocumentData";
+import DocumentsData from "./components/DocumentsData";
 
 const MAX_DOCUMENTS_TO_APPROVE = 20;
 
@@ -50,7 +49,6 @@ const DocumentsPage = () => {
   );
 
   const [showModal, setShowModal] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   const [currentFilter, setCurrentFilter] = useState(options[0]);
 
@@ -118,10 +116,6 @@ const DocumentsPage = () => {
 
     requestForSetupApi();
   }, [dispatch, clientConfig]);
-
-  useEffect(() => {
-    setLoading(setupApi.loading || documentsState.loading);
-  }, [setupApi.loading, documentsState.loading]);
 
   const onApproveClick = () => {
     setShowModal(true);
@@ -225,15 +219,7 @@ const DocumentsPage = () => {
         </div>
       </div>
 
-      {loading && (
-        <div className="m-8 flex justify-center">
-          <CircularProgress color="success" />
-        </div>
-      )}
-
-      {!loading && documents && (
-        <DocumentTable documents={documents} currentFilter={currentFilter} />
-      )}
+      <DocumentsData documents={documents} currentFilter={currentFilter} />
 
       {hasError && documents.length === 0 && (
         <div className="mt-2 flex justify-center text-red-700">
