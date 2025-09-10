@@ -40,7 +40,7 @@ stages:
               tags: |
                 deploy-$(tag)
 
-                    # -----------------------
+          # -----------------------
           # Deploy to DEV
           # -----------------------
           - task: AzureWebAppContainer@1
