@@ -6,7 +6,7 @@ pool:
 variables:
   # Container registry service connection established during pipeline creation
   dockerRegistryServiceConnection: "PPS Push ACR"
-  imageRepository: "PPS-FrontEnd-HumanInteraction"
+  imageRepository: "pps-frontend-humaninteraction"
   containerRegistry: "acrshdhubfrc01.azurecr.io"
   dockerfilePath: "$(Build.SourcesDirectory)/dockerfile"
   tag: $[format('{0:yyyyMMddHHmmss}', pipeline.startTime)]
