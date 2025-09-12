@@ -23,7 +23,7 @@ const DocumentsData = ({ documents, currentFilter }: DocumentsDataProps) => {
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
 
-  const nrOfPages = Math.ceil(documents.length / MAX_DOCUMENTS_PER_PAGE);
+  const nrOfPages = Math.max(1, Math.ceil(documents.length / MAX_DOCUMENTS_PER_PAGE));
 
   useEffect(() => {
     setLoading(setupApi.loading || documentsState.loading);

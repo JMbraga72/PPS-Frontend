@@ -52,12 +52,19 @@ const DocumentsPage = () => {
 
   const [currentFilter, setCurrentFilter] = useState(options[0]);
 
-  const knowledgeAssistantInfo =
-    documentsState.data?.KnowledgeAssistantInformationFrontend ?? [];
+  const knowledgeAssistantInfo = documentsState.data?.KnowledgeAssistantInformationFrontend ?? [];
 
-  const documents = [...knowledgeAssistantInfo].sort(
+  // Filter and sort the full array, do not slice or limit here
+  const filteredDocuments = knowledgeAssistantInfo.filter((doc) => {
+    if (currentFilter === DocumentFilters.All) return true;
+    if (currentFilter === DocumentFilters.APPROVED) return doc.status === APPROVED_DOCUMENT;
+    if (currentFilter === DocumentFilters.NOT_APPROVED) return doc.status !== APPROVED_DOCUMENT;
+    return true;
+  });
+  const documents = filteredDocuments.sort(
     (a: DocumentData, b: DocumentData) => b.version - a.version,
   );
+  console.log("DocumentsPage documents prop:", documents.length, documents);
 
   const requestForSetupApi = () => {
     const setupApiUrl = clientConfig.data.setupApi ?? "";
@@ -92,21 +99,26 @@ const DocumentsPage = () => {
     }
   };
 
+  // First, load setupApi when clientConfig is ready
   useEffect(() => {
-    // Request to /message
-    const pluginList = setupApi?.data?.PluginList;
+    if (!clientConfig?.data?.setupApi) {
+      return;
+    }
+    requestForSetupApi();
+  }, [clientConfig]);
 
-    if (
-      !clientConfig.data?.messageApi ||
-      !pluginList ||
-      pluginList.length === 0 ||
-      documents.length > 0
-    ) {
+  // Then, only fetch documents after setupApi is loaded
+  useEffect(() => {
+    const pluginList = setupApi?.data?.PluginList;
+    const messageApiReady = !!clientConfig.data?.messageApi;
+    const pluginsReady = Array.isArray(pluginList) && pluginList.length > 0;
+
+    if (!messageApiReady || !pluginsReady) {
       return;
     }
 
     requestForDocuments(pluginList);
-  }, [dispatch, clientConfig, setupApi]);
+  }, [setupApi]);
 
   useEffect(() => {
     // Request to /setupApi
