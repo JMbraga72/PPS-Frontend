@@ -15,9 +15,10 @@ import { RootState } from "../../../redux/store/app.redux.store";
 interface DocumentTableProps {
   documents: DocumentData[];
   currentFilter: DocumentFilters;
+  pageDocuments: DocumentData[];
 }
 
-const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
+const DocumentTable = ({ documents, currentFilter, pageDocuments }: DocumentTableProps) => {
   const dispatch = useAppDispatch();
 
   const { documentsState, clientConfig, setupApi } = useSelector(
@@ -29,25 +30,31 @@ const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
   );
 
   const filteredDocuments = getFilteredDocuments(documents, currentFilter);
-
   const [globalChecked, setGlobalChecked] = useState(false);
+  
+  // Checkbox is checked only if all items in the page are selected
+  const allCheckedOnPage = pageDocuments.length > 0 && pageDocuments.every(doc => doc.isChecked);
 
   const onDataChange = (newData: DocumentData) => {
     dispatch(updateDocument(newData));
   };
 
+  // Update isChecked for current page documents, keep others unchanged
   const onGlobalCheckedChange = () => {
-    setGlobalChecked((prevChecked: boolean) => !prevChecked);
-  };
-
-  useEffect(() => {
-    const updatedDocs: DocumentData[] = documents.map((data) => ({
-      ...data,
-      isChecked: globalChecked,
-    }));
-
+    const newChecked = !allCheckedOnPage;
+    setGlobalChecked(newChecked);
+    // Update only the documents on the current page
+    const updatedDocs: DocumentData[] = documents.map((doc) => {
+      const pageDoc = pageDocuments.find(
+        (pd: DocumentData) => pd.document_name === doc.document_name && pd.version === doc.version
+      );
+      if (pageDoc) {
+        return { ...doc, isChecked: newChecked };
+      }
+      return doc;
+    });
     dispatch(updateDocuments(updatedDocs));
-  }, [globalChecked]);
+  };
 
   return (
     <div className="my-2">
@@ -57,7 +64,7 @@ const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
             <tr>
               <th className="px-1 py-2 sm:px-2">
                 <Checkbox
-                  checked={globalChecked}
+                  checked={allCheckedOnPage}
                   onChange={onGlobalCheckedChange}
                 />
               </th>
@@ -80,7 +87,7 @@ const DocumentTable = ({ documents, currentFilter }: DocumentTableProps) => {
             </tr>
           </thead>
           <tbody>
-            {filteredDocuments.map((document: DocumentData) => (
+            {pageDocuments.map((document: DocumentData) => (
               <TableRow
                 key={`key-${document.document_name}-${document.version}`}
                 data={{

@@ -61,11 +61,11 @@ const DocumentsPage = () => {
     if (currentFilter === DocumentFilters.NOT_APPROVED) return doc.status !== APPROVED_DOCUMENT;
     return true;
   });
+  
   const documents = filteredDocuments.sort(
     (a: DocumentData, b: DocumentData) => b.version - a.version,
   );
-  console.log("DocumentsPage documents prop:", documents.length, documents);
-
+  
   const requestForSetupApi = () => {
     const setupApiUrl = clientConfig.data.setupApi ?? "";
 

@@ -7,7 +7,7 @@ import Pagination from "@mui/material/Pagination";
 import DocumentData from "../../../models/DocumentData";
 import { DocumentFilters } from "../../../models/DocumentFilters";
 
-const MAX_DOCUMENTS_PER_PAGE = 25;
+const MAX_DOCUMENTS_PER_PAGE = 10;
 
 interface DocumentsDataProps {
   documents: DocumentData[];
@@ -47,8 +47,9 @@ const DocumentsData = ({ documents, currentFilter }: DocumentsDataProps) => {
 
       {!loading && documents && (
         <DocumentTable
-          documents={pageDocuments}
+          documents={documents} // Pass full array
           currentFilter={currentFilter}
+          pageDocuments={pageDocuments} // Pass current page docs
         />
       )}
 
