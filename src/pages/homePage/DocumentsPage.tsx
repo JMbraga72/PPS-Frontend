@@ -50,7 +50,7 @@ const DocumentsPage = () => {
 
   const [showModal, setShowModal] = useState(false);
 
-  const [currentFilter, setCurrentFilter] = useState(options[0]);
+  const [currentFilter, setCurrentFilter] = useState(options[2]);
 
   const knowledgeAssistantInfo = documentsState.data?.KnowledgeAssistantInformationFrontend ?? [];
 
@@ -61,7 +61,7 @@ const DocumentsPage = () => {
     if (currentFilter === DocumentFilters.NOT_APPROVED) return doc.status !== APPROVED_DOCUMENT;
     return true;
   });
-  
+
   const documents = filteredDocuments.sort(
     (a: DocumentData, b: DocumentData) => b.version - a.version,
   );
