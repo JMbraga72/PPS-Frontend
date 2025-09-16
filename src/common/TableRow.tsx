@@ -136,7 +136,7 @@ const TableRow = ({
         <td className="text-xs sm:text-sm">{summary}</td>
         <td className="text-xs sm:text-sm">{tags.join(", ")}</td>
         <td className="text-right">
-          <EditButton onClick={onEditButtonClick} />
+          <EditButton disabled={isApproved} onClick={onEditButtonClick} />
         </td>
         <td>
           {isApproved && <ApprovedButton className="mx-4" />}

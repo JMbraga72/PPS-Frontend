@@ -2,9 +2,10 @@ import { useState } from "react";
 
 interface EditButtonProps {
   onClick: () => void;
+  disabled?: boolean;
 }
 
-const EditButton = ({ onClick }: EditButtonProps) => {
+const EditButton = ({ onClick, disabled = false }: EditButtonProps) => {
   const [mouseEntered, setMouseEntered] = useState(false);
 
   const onMouseEnter = () => {
@@ -62,10 +63,11 @@ const EditButton = ({ onClick }: EditButtonProps) => {
 
   return (
     <button
-      className="py-1"
+      className={`py-1${disabled ? ' cursor-not-allowed' : ''}`}
       onClick={onClick}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      disabled={disabled}
     >
       {mouseEntered && onHoverButton}
       {!mouseEntered && defaultButton}
