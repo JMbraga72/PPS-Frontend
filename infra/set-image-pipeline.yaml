@@ -11,7 +11,7 @@ parameters:
 
 variables:
   containerRegistry: "acrshdhubfrc01.azurecr.io"
-  imageRepository: "PPS-FrontEnd-HumanInteraction"
+  imageRepository: "pps-frontend-humaninteraction"
   azureServiceConnection: "azure-rm-devops-pps"
 
 stages:
