@@ -1,4 +1,7 @@
-trigger: none
+trigger:
+  branches:
+    include:
+      - PPS-FrontEnd-HumanInteraction
 
 pool:
   vmImage: "ubuntu-latest"
