@@ -13,7 +13,7 @@ export default defineConfig({
       "wap-bke-qua-frc01.azurewebsites.net",
       "wap-bke-prd-frc01.azurewebsites.net",
       "devapp.conversational2gthr.com",
-      "quaappka.conversational2gthr.com",
+      "quaapp.conversational2gthr.com",
       "app.conversational2gthr.com"
     ],
   },
