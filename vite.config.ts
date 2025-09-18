@@ -11,6 +11,8 @@ export default defineConfig({
       "wap-fte-prd-frc01.azurewebsites.net",
       "wap-bke-dev-frc01.azurewebsites.net",
       "devapp.conversational2gthr.com",
+      "quaappka.conversational2gthr.com",
+      "app.conversational2gthr.com"
     ],
   },
   hmr: {
