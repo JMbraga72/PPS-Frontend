@@ -9,8 +9,9 @@ export default defineConfig({
       "wap-fte-dev-frc02.azurewebsites.net",
       "wap-fte-qua-frc02.azurewebsites.net",
       "wap-fte-prd-frc02.azurewebsites.net",
-      "devapp.conversational2gthr.com",
       "devappka.conversational2gthr.com",
+      "quaappka.conversational2gthr.com",
+      "appka.conversational2gthr.com"
     ],
     hmr: {
       overlay: false,
