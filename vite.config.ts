@@ -10,6 +10,8 @@ export default defineConfig({
       "wap-fte-qua-frc01.azurewebsites.net",
       "wap-fte-prd-frc01.azurewebsites.net",
       "wap-bke-dev-frc01.azurewebsites.net",
+      "wap-bke-qua-frc01.azurewebsites.net",
+      "wap-bke-prd-frc01.azurewebsites.net",
       "devapp.conversational2gthr.com",
       "quaappka.conversational2gthr.com",
       "app.conversational2gthr.com"
