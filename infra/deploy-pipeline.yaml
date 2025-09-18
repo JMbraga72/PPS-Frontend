@@ -1,4 +1,7 @@
-trigger: none
+trigger:
+  branches:
+    include:
+      - pps-frontend-forms
 
 pool:
   vmImage: "ubuntu-latest"
