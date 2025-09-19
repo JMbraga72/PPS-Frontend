@@ -1,4 +1,7 @@
-trigger: none
+trigger:
+  branches:
+    include:
+      - pps-frontend
 
 pool:
   vmImage: "ubuntu-latest"
