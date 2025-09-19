@@ -6,6 +6,7 @@ interface ProcessConfig {
     cognitiveKey: string;
     speechKey: string;
     speechEndpoint: string;
+    speechRegion: string;
 }
 
 const loadConfig = async (): Promise<ProcessConfig> => {
@@ -77,8 +78,8 @@ export const startRealTimeSpeechRecognition = async (
     onStop: () => void
 ): Promise<sdk.SpeechRecognizer> => {
     const config = await loadConfig(); // Load config json dynamically
-    console.log("Config key & endpoint:", config.speechKey, config.speechEndpoint);
-    const speechConfig = sdk.SpeechConfig.fromSubscription(config.speechKey, config.speechEndpoint);
+    console.log("Config key & region:", config.speechKey, config.speechRegion);
+    const speechConfig = sdk.SpeechConfig.fromSubscription(config.speechKey, config.speechRegion);
     // let currentLanguage = "en"; // Default language
 
     // Retrieve the language selected by the user (stored in localStorage)
