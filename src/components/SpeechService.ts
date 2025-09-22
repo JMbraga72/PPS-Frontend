@@ -85,13 +85,13 @@ export const startRealTimeSpeechRecognition = async (
     // Retrieve the language selected by the user (stored in localStorage)
     try {
         localStorage.removeItem('language');
-        const userLanguage = localStorage.getItem('language') || 'pt-PT';
+        const userLanguage = localStorage.getItem('language') || 'en-US';
         console.log("Type of userLanguage:", typeof userLanguage);
         console.log("Detected userLanguage:", userLanguage);
         speechConfig.speechRecognitionLanguage = userLanguage;
     } catch (error) {
         console.error("Error retrieving language from localStorage:", error);
-        console.log("Falling back to default language: pt-PT");
+        console.log("Falling back to default language: en-US");
     }
 
     const audioConfig = sdk.AudioConfig.fromDefaultMicrophoneInput();
