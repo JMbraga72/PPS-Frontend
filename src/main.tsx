@@ -37,18 +37,45 @@ const updateFavicon = async () => {
   }
 };
 
+msalInstance.handleRedirectPromise()
+  .then((response) => {
+    if (response) {
+      console.log("Login redirect successful:", response);
+    }
+  })
+  .catch((error) => {
+    console.error("Redirect error:", error);
+  })
+  .finally(() => {
+    // Atualizar favicon
+    updateFavicon();
+    
+    // Renderizar aplicação
+    const root = ReactDOM.createRoot(document.getElementById("root")!);
+    root.render(
+      <MsalProvider instance={msalInstance}>
+        {authWrapper && (
+          <AuthWrapper>
+            <App />
+          </AuthWrapper>
+        )}
+        {!authWrapper && <App />}
+      </MsalProvider>
+    );
+  });
+
 // Call the function to update the favicon
-updateFavicon();
+//updateFavicon();
 
 // Initialize the React application
-const root = ReactDOM.createRoot(document.getElementById("root")!);
-root.render(
-  <MsalProvider instance={msalInstance}>
-    {authWrapper && (
-      <AuthWrapper>
-        <App />
-      </AuthWrapper>
-    )}
-    {!authWrapper && <App />}
-  </MsalProvider>
-);
+//const root = ReactDOM.createRoot(document.getElementById("root")!);
+//root.render(
+//  <MsalProvider instance={msalInstance}>
+//    {authWrapper && (
+//      <AuthWrapper>
+//        <App />
+//      </AuthWrapper>
+//    )}
+//    {!authWrapper && <App />}
+//  </MsalProvider>
+//);
