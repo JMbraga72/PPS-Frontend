@@ -14,83 +14,22 @@ interface AuthWrapperProps {
 
 const AuthWrapper = ({ children }: AuthWrapperProps) => {
   const { instance, accounts } = useMsal();
-
   const [authToken, setAuthToken] = useState<string>("");
+  const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
 
-  // useEffect(() => {
-  //   if (accounts.length > 0 || authToken) {
-  //     setAuthToken(accounts[0].idToken ?? "");
-  //     return;
-  //   }
-
-  //   const timer = setTimeout(() => {
-  //     instance.loginRedirect(loginRequest);
-  //   }, 1000);
-
-  //   return () => {
-  //     clearTimeout(timer);
-  //   };
-  // }, [accounts, authToken]);
-
-  // useEffect(() => {
-  //   if (accounts.length === 0) {
-  //     return;
-  //   }
-
-  //   const ref = setTimeout(
-  //     () => {
-  //       console.log("Refreshing authentication...");
-
-  //       const request: SilentRequest = {
-  //         scopes: ["User.Read"],
-  //         account: accounts[0],
-  //       };
-
-  //       // Try to refresh authentication silently
-  //       msalInstance
-  //         .acquireTokenSilent(request)
-  //         .then((response: AuthenticationResult) => {
-  //           console.log("Authentication refreshed with success.");
-
-  //           setAuthToken(response.accessToken);
-  //         })
-  //         .catch((error) => {
-  //           if (error instanceof InteractionRequiredAuthError) {
-  //             console.log("Error while trying to refresh authentication...");
-  //             console.log("Starting authentication via popup.");
-
-  //             // Request user credentials to refresh authentication
-  //             msalInstance
-  //               .acquireTokenPopup(request)
-  //               .then((response: AuthenticationResult) => {
-  //                 setAuthToken(response.accessToken);
-  //               });
-  //             return;
-  //           }
-
-  //           console.error(error);
-  //         });
-  //     },
-  //     55 * 60 * 1000 // 55 minutes
-  //   );
-
-  //   return () => {
-  //     clearTimeout(ref);
-  //   };
-  // }, [authToken]);
-
-
+  const ARL_REQUIRED = "SH8HMEMMCY7BERiB"; // Claim necessária para autorização
 
   // Login inicial se não houver conta
   useEffect(() => {
     if (accounts.length === 0) {
+      console.log("Nenhuma conta encontrada, iniciando login...");
       instance.loginRedirect(loginRequest).catch((error) => {
         console.error("Erro no login:", error);
       });
     }
   }, [accounts, instance]);
 
-  // Obter token quando já houver conta
+  // Obter token e validar claim ARL quando já houver conta
   useEffect(() => {
     if (accounts.length === 0) return;
 
@@ -99,31 +38,74 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
       account: accounts[0],
     };
 
-    const getToken = async () => {
+    const getTokenAndValidate = async () => {
       try {
         const response: AuthenticationResult =
           await msalInstance.acquireTokenSilent(request);
+        
         console.log("Access token recebido:", response.accessToken);
+        
+        
+        const idTokenClaims = response.idTokenClaims as any;
+        console.log("Claims do token:", idTokenClaims);
+        
+        const arlClaim = 
+          idTokenClaims?.arl || 
+          idTokenClaims?.extension_arl || 
+          idTokenClaims?.custom_arl;
+        
+        console.log("ARL claim encontrada:", arlClaim);
+        
+        if (arlClaim !== ARL_REQUIRED) {
+          console.error("Usuário não autorizado - claim ARL inválida ou ausente");
+          alert("Acesso negado: você não tem permissão para acessar este sistema.");
+          msalInstance.logoutRedirect();
+          return;
+        }
+        
+        console.log("Usuário autorizado - claim ARL válida");
         setAuthToken(response.accessToken);
+        setIsAuthorized(true);
+        
       } catch (error) {
         if (error instanceof InteractionRequiredAuthError) {
           console.warn("Silent falhou, pedindo token via popup...");
-          const response: AuthenticationResult =
-            await msalInstance.acquireTokenPopup(request);
-          console.log("Access token via popup:", response.accessToken);
-          setAuthToken(response.accessToken);
+          try {
+            const response: AuthenticationResult =
+              await msalInstance.acquireTokenPopup(request);
+            
+            console.log("Access token via popup:", response.accessToken);
+            
+            const idTokenClaims = response.idTokenClaims as any;
+            const arlClaim = 
+              idTokenClaims?.arl || 
+              idTokenClaims?.extension_arl || 
+              idTokenClaims?.custom_arl;
+            
+            if (arlClaim !== ARL_REQUIRED) {
+              console.error("Usuário não autorizado");
+              alert("Acesso negado: você não tem permissão para acessar este sistema.");
+              msalInstance.logoutRedirect();
+              return;
+            }
+            
+            setAuthToken(response.accessToken);
+            setIsAuthorized(true);
+          } catch (popupError) {
+            console.error("Erro no popup:", popupError);
+          }
         } else {
           console.error("Erro ao obter token:", error);
         }
       }
     };
 
-    getToken();
+    getTokenAndValidate();
   }, [accounts]);
 
   // Refresh automático a cada 55min
   useEffect(() => {
-    if (accounts.length === 0) return;
+    if (accounts.length === 0 || !isAuthorized) return;
 
     const request: SilentRequest = {
       ...loginRequest,
@@ -142,12 +124,13 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
         .catch((error) => {
           console.error("Erro no refresh:", error);
         });
-    }, 55 * 60 * 1000);
+    }, 55 * 60 * 1000); // 55 minutos
 
     return () => clearInterval(ref);
-  }, [accounts]);
+  }, [accounts, isAuthorized]);
 
-  if (accounts.length === 0 || !authToken) {
+  // Mostrar loading enquanto não tiver conta OU não estiver autorizado
+  if (accounts.length === 0 || !authToken || !isAuthorized) {
     return <div className="m-1">Redirecting...</div>;
   }
 
