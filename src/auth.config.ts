@@ -25,5 +25,5 @@ export const msalConfig = {
   //scopes: ["openid", "profile", "email"], 
 //};
 export const loginRequest = {
-  scopes: ["User.Read"],
+  scopes: ["User.Read", "openid", "profile", "email"],
 };
