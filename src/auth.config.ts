@@ -6,21 +6,24 @@
 //new
 const clientId = "aa9855ba-4867-4f25-bce1-dc8907334549";
 const tenantId = "b4e626d0-49bc-45f9-adfe-80f4dfa8ccac";
-const arl= "SH8HMEMMCY7BERiB"
-const authority = `https://DS2GTHR.ciamlogin.com/${tenantId}/${arl}`;
+const authority = `https://DS2GTHR.ciamlogin.com/${tenantId}`;
 
 export const msalConfig = {
   auth: {
     clientId,
     authority,
     redirectUri: import.meta.env.VITE_REDIRECT_URI, // Environment variable to redirect back to the application
+    navigateToLoginRequestUrl: false, // add esta parte
   },
   cache: {
-    cacheLocation: "localStorage",
+    cacheLocation: "localStorage" as const, // add a parte do as const
     storeAuthStateInCookie: false,
   },
 };
 
 export const loginRequest = {
-  scopes: ["User.Read"],
+  scopes: ["openid", "profile", "email"], 
 };
+//export const loginRequest = {
+//  scopes: ["User.Read"],
+//};
