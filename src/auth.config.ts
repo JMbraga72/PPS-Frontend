@@ -6,7 +6,8 @@
 //new
 const clientId = "aa9855ba-4867-4f25-bce1-dc8907334549";
 const tenantId = "b4e626d0-49bc-45f9-adfe-80f4dfa8ccac";
-const authority = `https://DS2GTHR.ciamlogin.com/${tenantId}`;
+const arl= "SH8HMEMMCY7BERiB"
+const authority = `https://DS2GTHR.ciamlogin.com/${tenantId}/${arl}`;
 
 export const msalConfig = {
   auth: {
