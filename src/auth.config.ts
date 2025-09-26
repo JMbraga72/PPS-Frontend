@@ -12,7 +12,8 @@ export const msalConfig = {
   auth: {
     clientId,
     authority,
-    redirectUri: import.meta.env.VITE_REDIRECT_URI, // Environment variable to redirect back to the application
+    redirectUri: "http://localhost:5173", // Environment variable to redirect back to the application
+    postLogoutRedirectUri: '/', // Indicates the page to navigate after logout.
     navigateToLoginRequestUrl: false, // add esta parte
   },
   cache: {
@@ -21,9 +22,9 @@ export const msalConfig = {
   },
 };
 
-export const loginRequest = {
-  scopes: ["openid", "profile", "email"], 
-};
 //export const loginRequest = {
-//  scopes: ["User.Read"],
+  //scopes: ["openid", "profile", "email"], 
 //};
+export const loginRequest = {
+  scopes: ["User.Read", "openid", "profile", "email"],
+};

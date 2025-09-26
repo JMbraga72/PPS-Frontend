@@ -1,96 +1,80 @@
+// src/components/AuthWrapper.tsx
+import React, { useEffect, useMemo, useState } from "react";
 import { useMsal } from "@azure/msal-react";
-import { useEffect, useState } from "react";
-import { loginRequest } from "../auth.config";
-import { msalInstance } from "../main";
 import {
   AuthenticationResult,
   InteractionRequiredAuthError,
+  InteractionStatus,
   SilentRequest,
 } from "@azure/msal-browser";
+import { loginRequest } from "../auth.config";
 
-interface AuthWrapperProps {
-  children: React.ReactElement;
-}
+type AuthWrapperProps = { children: React.ReactNode };
 
-const AuthWrapper = ({ children }: AuthWrapperProps) => {
-  const { instance, accounts } = useMsal();
+// Claim necessária para autorização
+const ARL_REQUIRED = "SH8HMEMMCY7BERiB";
+
+export default function AuthWrapper({ children }: AuthWrapperProps) {
+  const { instance, accounts, inProgress } = useMsal();
   const [authToken, setAuthToken] = useState<string>("");
   const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
 
-  const ARL_REQUIRED = "SH8HMEMMCY7BERiB"; // Claim necessária para autorização
-
-  // Login inicial se não houver conta
+  // Inicia login só quando o MSAL está ocioso (evita loops de redirect)
   useEffect(() => {
-    if (accounts.length === 0) {
-      console.log("Nenhuma conta encontrada, iniciando login...");
+    if (inProgress === InteractionStatus.None && accounts.length === 0) {
       instance.loginRedirect(loginRequest).catch((error) => {
         console.error("Erro no login:", error);
       });
     }
-  }, [accounts, instance]);
+  }, [inProgress, accounts.length, instance]);
 
-  // Obter token e validar claim ARL quando já houver conta
-  useEffect(() => {
-    if (accounts.length === 0) return;
-
-    const request: SilentRequest = {
-      ...loginRequest,
+  // Constrói um SilentRequest tipado corretamente
+  const silentRequest: SilentRequest | null = useMemo(() => {
+    if (accounts.length === 0) return null;
+    return {
+      scopes: loginRequest.scopes, // garanta que loginRequest tem .scopes: string[]
       account: accounts[0],
     };
+  }, [accounts]);
 
-    const getTokenAndValidate = async () => {
+  // Utilitário: extrai a claim ARL de diferentes nomes possíveis
+  function getArlClaim(claims: any): string | undefined {
+    if (!claims) return undefined;
+    return (
+      claims.arl ??
+      claims.extension_arl ??
+      claims.custom_arl ??
+      // procura "extension_...arl"
+      (Object.entries(claims).find(([k]) => /^extension_.*arl$/i.test(k))?.[1] as string | undefined)
+    );
+  }
+
+  function validateArlOrLogout(res: AuthenticationResult) {
+    const arl = getArlClaim(res.idTokenClaims as any);
+    if (arl !== ARL_REQUIRED) {
+      console.error("Usuário não autorizado - claim ARL inválida ou ausente");
+      alert("Acesso negado: você não tem permissão para acessar este sistema.");
+      instance.logoutRedirect();
+      return;
+    }
+    setAuthToken(res.accessToken);
+    setIsAuthorized(true);
+  }
+
+  // Obtém token e valida ARL
+  useEffect(() => {
+    if (!silentRequest) return;
+
+    const run = async () => {
       try {
-        const response: AuthenticationResult =
-          await msalInstance.acquireTokenSilent(request);
-        
-        console.log("Access token recebido:", response.accessToken);
-        
-        
-        const idTokenClaims = response.idTokenClaims as any;
-        console.log("Claims do token:", idTokenClaims);
-        
-        const arlClaim = 
-          idTokenClaims?.arl || 
-          idTokenClaims?.extension_arl || 
-          idTokenClaims?.custom_arl;
-        
-        console.log("ARL claim encontrada:", arlClaim);
-        
-        if (arlClaim !== ARL_REQUIRED) {
-          console.error("Usuário não autorizado - claim ARL inválida ou ausente");
-          alert("Acesso negado: você não tem permissão para acessar este sistema.");
-          msalInstance.logoutRedirect();
-          return;
-        }
-        
-        console.log("Usuário autorizado - claim ARL válida");
-        setAuthToken(response.accessToken);
-        setIsAuthorized(true);
-        
+        const res = await instance.acquireTokenSilent(silentRequest);
+        validateArlOrLogout(res);
       } catch (error) {
         if (error instanceof InteractionRequiredAuthError) {
           console.warn("Silent falhou, pedindo token via popup...");
           try {
-            const response: AuthenticationResult =
-              await msalInstance.acquireTokenPopup(request);
-            
-            console.log("Access token via popup:", response.accessToken);
-            
-            const idTokenClaims = response.idTokenClaims as any;
-            const arlClaim = 
-              idTokenClaims?.arl || 
-              idTokenClaims?.extension_arl || 
-              idTokenClaims?.custom_arl;
-            
-            if (arlClaim !== ARL_REQUIRED) {
-              console.error("Usuário não autorizado");
-              alert("Acesso negado: você não tem permissão para acessar este sistema.");
-              msalInstance.logoutRedirect();
-              return;
-            }
-            
-            setAuthToken(response.accessToken);
-            setIsAuthorized(true);
+            const res = await instance.acquireTokenPopup({ scopes: silentRequest.scopes });
+            validateArlOrLogout(res);
           } catch (popupError) {
             console.error("Erro no popup:", popupError);
           }
@@ -100,41 +84,27 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
       }
     };
 
-    getTokenAndValidate();
-  }, [accounts]);
+    run();
+  }, [silentRequest, instance]);
 
-  // Refresh automático a cada 55min
+  // Refresh automático (simples) ~50min
   useEffect(() => {
-    if (accounts.length === 0 || !isAuthorized) return;
-
-    const request: SilentRequest = {
-      ...loginRequest,
-      account: accounts[0],
-    };
-
-    const ref = setInterval(() => {
-      console.log("Refreshing authentication...");
-
-      msalInstance
-        .acquireTokenSilent(request)
-        .then((response: AuthenticationResult) => {
-          console.log("Authentication refreshed.");
-          setAuthToken(response.accessToken);
-        })
-        .catch((error) => {
-          console.error("Erro no refresh:", error);
-        });
-    }, 55 * 60 * 1000); // 55 minutos
-
+    if (!isAuthorized || !silentRequest) return;
+    const ref = setInterval(async () => {
+      try {
+        const res = await instance.acquireTokenSilent(silentRequest);
+        setAuthToken(res.accessToken);
+      } catch (err) {
+        console.error("Erro no refresh:", err);
+      }
+    }, 50 * 60 * 1000);
     return () => clearInterval(ref);
-  }, [accounts, isAuthorized]);
+  }, [isAuthorized, silentRequest, instance]);
 
-  // Mostrar loading enquanto não tiver conta OU não estiver autorizado
+  // Loading enquanto não autenticado/validado
   if (accounts.length === 0 || !authToken || !isAuthorized) {
     return <div className="m-1">Redirecting...</div>;
   }
 
-  return children;
-};
-
-export default AuthWrapper;
+  return <>{children}</>;
+}
