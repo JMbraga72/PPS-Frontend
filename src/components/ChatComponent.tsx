@@ -121,6 +121,7 @@ function ChatComponent({
         headers: {
           "Content-Type": "multipart/form-data",
           "Access-Control-Allow-Origin": "*", // WARNING -> THIS MUST HAVE THE URL/message OF THE ORCHESTRATOR. ELSE IT MIGHT BE PRONE TO ERRORS.
+          Authorization: `Bearer ${token}`,
         },
         timeout: 10000000,
       });
