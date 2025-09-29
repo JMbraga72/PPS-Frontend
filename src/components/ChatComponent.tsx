@@ -573,6 +573,7 @@ function ChatComponent({
       "orch_config_key",
       activedPlugin?.PluginKeys.orch_config_key ?? ""
     );
+    formData.append("user_email", userEmail);
     fetchMessage(formData);
 
     console.log("Actived Plugin do useEffect do chatbot", formData);
