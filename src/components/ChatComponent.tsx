@@ -577,6 +577,7 @@ function ChatComponent({
       activedPlugin?.PluginKeys.orch_config_key ?? ""
     );
     formData.append("user_email", userEmail);
+    formData.append("language", selectedLanguage);
     fetchMessage(formData);
 
     console.log("Actived Plugin do useEffect do chatbot", formData);
