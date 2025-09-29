@@ -562,8 +562,8 @@ function ChatComponent({
 
   // Plugin ativo: append da mensagem ao formData e fetchMessage com esse formData
   useEffect(() => {
-    // Only run if userEmail is set and activedPlugin is not null
-    if (!userEmail || !activedPlugin) return;
+    // Only run if userEmail, token, and activedPlugin are set
+    if (!userEmail || !token || !activedPlugin) return;
     const formData = new FormData();
     formData.append("user_input", ""); // Empty text
     formData.append("body", "");
@@ -582,7 +582,7 @@ function ChatComponent({
     console.log("Actived Plugin do useEffect do chatbot", formData);
     console.log("Session expired state at beginning", isSessionExpired);
     console.log("Chat ended state at beginning", isEndChat);
-  }, [userEmail, activedPlugin]);
+  }, [userEmail, token, activedPlugin]);
 
   // Desativar caixa de texto quando a sessão expira
   useEffect(() => {
