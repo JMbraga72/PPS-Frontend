@@ -979,6 +979,7 @@ function ChatComponent({
                       }
                     }}
                     rows={1}
+                    maxLength={350}
                     onInput={(e) => {
                       const target = e.target as HTMLTextAreaElement; // Explicitly cast to HTMLTextAreaElement
                       target.style.height = "auto"; // Reset height to calculate new size
