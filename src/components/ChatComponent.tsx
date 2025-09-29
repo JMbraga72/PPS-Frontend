@@ -1023,9 +1023,9 @@ function ChatComponent({
                         </button>
                       )}
                     </div>
-                    <div className="flex felx-row gap-2 mb-1 mr-0">
+                    <div className="flex felx-row items-center gap-2 mb-1 mr-0">
                       {/* Character counter */}
-                      <div className="absolute bottom-1 right-2 text-xs text-gray-400 dark:text-gray-500">
+                      <div className="text-xs text-gray-400 dark:text-gray-500">
                         {inputText.length}/350
                       </div>
                       {/* Audio Processing Component */}
