@@ -12,7 +12,10 @@ import { loginRequest } from "../auth.config";
 type AuthWrapperProps = { children: React.ReactNode };
 
 // Claim necessária para autorização
-const ARL_REQUIRED = "SH8HMEMMCY7BERiB";
+// JB TESTES COlocar isto na variavel de ambiente **********************************************************
+//const ARL_REQUIRED = "SH8HMEMMCY7BERiB";
+const ARL_REQUIRED = import.meta.env.VITE_ARL_REQUIRED
+
 
 export default function AuthWrapper({ children }: AuthWrapperProps) {
   const { instance, accounts, inProgress } = useMsal();
@@ -30,7 +33,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
 
   // Constrói um SilentRequest tipado corretamente
   const silentRequest: SilentRequest | null = useMemo(() => {
-    if (accounts.length === 0) return null;
+  if (accounts.length === 0) return null;
     return {
       scopes: loginRequest.scopes, // garanta que loginRequest tem .scopes: string[]
       account: accounts[0],
@@ -45,7 +48,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
       claims.extension_arl ??
       claims.custom_arl ??
       // procura "extension_...arl"
-      (Object.entries(claims).find(([k]) => /^extension_.*arl$/i.test(k))?.[1] as string | undefined)
+      (Object.entries(claims).find(([k]) => /^extension_.hum*arl$/i.test(k))?.[1] as string | undefined)
     );
   }
 
@@ -61,6 +64,18 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
     setIsAuthorized(true);
   }
 
+
+/*    function validateTokenArlOrLogout(arl) {
+    if (arl !== ARL_REQUIRED) {
+      console.error("Usuário não autorizado - claim ARL inválida ou ausente");
+      alert("Acesso negado: você não tem permissão para acessar este sistema.");
+      instance.logoutRedirect();
+      return;
+    }
+    setAuthToken(res.accessToken);
+    setIsAuthorized(true);
+  }
+*/
   // Obtém token e valida ARL
   useEffect(() => {
     if (!silentRequest) return;

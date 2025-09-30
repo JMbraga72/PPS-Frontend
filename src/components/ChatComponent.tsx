@@ -121,6 +121,7 @@ function ChatComponent({
         headers: {
           "Content-Type": "multipart/form-data",
           "Access-Control-Allow-Origin": "*", // WARNING -> THIS MUST HAVE THE URL/message OF THE ORCHESTRATOR. ELSE IT MIGHT BE PRONE TO ERRORS.
+          Authorization: `Bearer ${token}`,
         },
         timeout: 10000000,
       });
@@ -561,6 +562,8 @@ function ChatComponent({
 
   // Plugin ativo: append da mensagem ao formData e fetchMessage com esse formData
   useEffect(() => {
+    // Only run if userEmail, token, and activedPlugin are set
+    if (!userEmail || !activedPlugin) return;
     const formData = new FormData();
     formData.append("user_input", ""); // Empty text
     formData.append("body", "");
@@ -573,12 +576,15 @@ function ChatComponent({
       "orch_config_key",
       activedPlugin?.PluginKeys.orch_config_key ?? ""
     );
+    formData.append("user_email", userEmail);
+    formData.append("session_id", sessionId);
+    formData.append("language", selectedLanguage);
     fetchMessage(formData);
 
     console.log("Actived Plugin do useEffect do chatbot", formData);
     console.log("Session expired state at beginning", isSessionExpired);
     console.log("Chat ended state at beginning", isEndChat);
-  }, []);
+  }, [userEmail, activedPlugin]);
 
   // Desativar caixa de texto quando a sessão expira
   useEffect(() => {
@@ -979,6 +985,7 @@ function ChatComponent({
                       }
                     }}
                     rows={1}
+                    maxLength={350}
                     onInput={(e) => {
                       const target = e.target as HTMLTextAreaElement; // Explicitly cast to HTMLTextAreaElement
                       target.style.height = "auto"; // Reset height to calculate new size
@@ -1021,8 +1028,16 @@ function ChatComponent({
                           <FiImage className="h-5 w-8 text-2xl" />
                         </button>
                       )}
+                      {/* Character counter */}
+                      <div className="text-xs text-gray-400 dark:text-gray-500">
+                        {inputText.length}/350
+                      </div>
                     </div>
-                    <div className="flex felx-row gap-2 mb-1 mr-0">
+                    <div className="flex felx-row items-center gap-2 mb-1 mr-0">
+                      {/* Character counter */}
+                      {/* <div className="text-xs text-gray-400 dark:text-gray-500">
+                        {inputText.length}/350
+                      </div> */}
                       {/* Audio Processing Component */}
                       <AudioProcessing
                         inputText={inputText}
