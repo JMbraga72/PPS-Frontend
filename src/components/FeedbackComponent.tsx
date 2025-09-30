@@ -14,9 +14,11 @@ import { useMsal } from "@azure/msal-react";
 interface FeedbackComponentProps {
   sessionId: string;
   message: Message;
+  userEmail: string;
+  token: string;
 }
 
-const FeedbackComponent = ({ sessionId, message }: FeedbackComponentProps) => {
+const FeedbackComponent = ({ sessionId, message, userEmail, token }: FeedbackComponentProps) => {
   const [messageFeedback, setMessageFeedback] = useState<MessageFeedback>({});
 
   const { messageId, orch_config_id, orch_config_key } = message;
@@ -48,29 +50,33 @@ const FeedbackComponent = ({ sessionId, message }: FeedbackComponentProps) => {
   //   }
   // };
   const sendFeedbackToBackend = async (
-  messageId: string,
-  feedback: Feedback | null
-) => {
-  if (!orch_config_id || !orch_config_key) {
-    return;
-  }
+    messageId: string,
+    feedback: Feedback | null
+  ) => {
+    if (!orch_config_id || !orch_config_key) {
+      return;
+    }
 
-  const formData = new FormData();
-  formData.append("session_id", sessionId);
-  formData.append("feedback", feedback ?? "");
-  formData.append("message_id", messageId);
-  formData.append("orch_config_id", orch_config_id);
-  formData.append("orch_config_key", orch_config_key);
+    const formData = new FormData();
+    formData.append("user_email", userEmail);
+    formData.append("session_id", sessionId);
+    formData.append("feedback", feedback ?? "");
+    formData.append("message_id", messageId);
+    formData.append("orch_config_id", orch_config_id);
+    formData.append("orch_config_key", orch_config_key);
 
-  try {
-    await fetch(`${BACKEND_URL}/feedback`, {
-      method: "POST",
-      body: formData, 
-    });
-  } catch (error) {
-    console.error("Error sending feedback:", error);
-  }
-};
+    try {
+      await fetch(`${BACKEND_URL}/feedback`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        body: formData, 
+      });
+    } catch (error) {
+      console.error("Error sending feedback:", error);
+    }
+  };
 
 
   const handleFeedback = (messageId: string, type: Feedback) => {

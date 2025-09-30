@@ -836,6 +836,8 @@ function ChatComponent({
                         <FeedbackComponent
                           sessionId={sessionId}
                           message={message}
+                          userEmail={userEmail}
+                          token={token}
                         />
                       )}
                       {/* Play audio button */}
