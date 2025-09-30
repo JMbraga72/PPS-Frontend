@@ -577,6 +577,7 @@ function ChatComponent({
       activedPlugin?.PluginKeys.orch_config_key ?? ""
     );
     formData.append("user_email", userEmail);
+    formData.append("session_id", sessionId);
     formData.append("language", selectedLanguage);
     fetchMessage(formData);
 
