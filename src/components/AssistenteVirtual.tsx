@@ -1,4 +1,6 @@
+import { useMsal } from "@azure/msal-react";
 import { useState, useEffect, useRef } from "react";
+import { RiLogoutCircleFill } from "react-icons/ri";
 import { FaSun, FaMoon } from "react-icons/fa";
 import { RiChatNewFill } from "react-icons/ri";
 import {
@@ -16,6 +18,7 @@ import { Language } from "../models/Language";
 import { BACKEND_URL } from "../constants";
 
 function AssistenteVirtual({ userEmail = "", token = "" }: { userEmail?: string; token?: string }) {
+  const { instance } = useMsal();
   const [inputEnable, setInputEnable] = useState<boolean>(true);
   const [pluginRequestData, setPluginRequest] = useState<PluginRequest | null>(
     null
@@ -42,6 +45,7 @@ function AssistenteVirtual({ userEmail = "", token = "" }: { userEmail?: string;
     lightModeButton: "Light Mode",
     darkModeButton: "Dark Mode",
     availableLanguagesTitle: "Available Languages",
+    logoutButton: "Logout",
   });
   const [pluginType, setPluginType] = useState<string>("");
   const [pluginKeys, setPluginKeys] = useState<PluginKeys | null>(null);
@@ -211,6 +215,8 @@ function AssistenteVirtual({ userEmail = "", token = "" }: { userEmail?: string;
               data.darkModeButton[language] || data.darkModeButton["en"],
             lightModeButton:
               data.lightModeButton[language] || data.lightModeButton["en"],
+            logoutButton: 
+              data.logoutButton[language] || data.logoutButton["en"],
             availableLanguagesTitle:
               data.availableLanguagesTitle[language] ||
               data.availableLanguagesTitle["en"],
@@ -422,6 +428,23 @@ function AssistenteVirtual({ userEmail = "", token = "" }: { userEmail?: string;
                 {darkMode
                   ? buttonLabels.lightModeButton
                   : buttonLabels.darkModeButton}
+              </span>
+            </button>
+          )}
+          {featuresStates.enableDarkMode && (
+            <button
+              className="flex h-16 w-full items-center space-x-2 rounded-lg bg-[#d0d0d0] px-4 py-2 text-neutral-500 shadow-md hover:bg-[#acabab] dark:bg-[#414141] dark:text-neutral-200 dark:hover:bg-[#2a2a2a]"
+              onClick={() => instance.logoutRedirect()}
+            >
+              {darkMode ? (
+                <RiLogoutCircleFill className="h-7 w-7 text-yellow-500" />
+              ) : (
+                <RiLogoutCircleFill className="h-7 w-7 text-neutral-500" />
+              )}
+              <span>
+                {darkMode
+                  ? buttonLabels.logoutButton
+                  : buttonLabels.logoutButton}
               </span>
             </button>
           )}

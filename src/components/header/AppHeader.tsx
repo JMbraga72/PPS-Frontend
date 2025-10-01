@@ -1,4 +1,6 @@
 import { RiChatNewFill } from "react-icons/ri";
+import { RiLogoutCircleFill } from "react-icons/ri";
+import { useMsal } from '@azure/msal-react';
 import { FeatureStates } from "../../models/FeatureStates";
 import { FaMoon, FaSun } from "react-icons/fa";
 import { MdMenu } from "react-icons/md";
@@ -37,15 +39,17 @@ const AppHeader = ({
   onLanguageChange,
   onToggleSidebar,
 }: AppHeaderProps) => {
+  const { instance } = useMsal();
   const createNewChat = () => {
     if (inputEnabled) {
       window.location.reload(); //Only allow reload if input is enabled
     }
   };
+  const handleLogout = () => {
+    instance.logoutRedirect();
+  };
   const lightLogo = BlackLogo;
   const darkLogo = WhiteLogo;
-
-  
 
   return (
     <header className="h-20 bg-white p-6 shadow-md dark:bg-neutral-900 md:h-24">
@@ -86,6 +90,7 @@ const AppHeader = ({
                     <RiChatNewFill className="text-2xl" />
                   </button>
                 </div>
+                
               )}
               {/* Mode Toggle Button */}
               {featureStates.enableDarkMode && (
@@ -98,6 +103,20 @@ const AppHeader = ({
                       <FaSun className="h-5 w-5 text-yellow-500" />
                     ) : (
                       <FaMoon className="h-5 w-5 text-neutral-500" />
+                    )}
+                  </button>
+                </div>
+              )}
+              {featureStates.enableDarkMode && (
+                <div className="group relative">
+                  <button
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d0d0d0] text-white shadow-md hover:bg-[#acabab] dark:bg-[#414141] dark:hover:bg-[#2a2a2a]"
+                    onClick={handleLogout}
+                  >
+                    {darkMode ? (
+                      <RiLogoutCircleFill className="h-7 w-7 text-yellow-500" />
+                    ) : (
+                      <RiLogoutCircleFill className="h-7 w-7 text-neutral-500" />
                     )}
                   </button>
                 </div>
