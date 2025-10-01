@@ -565,7 +565,7 @@ function ChatComponent({
     // Only run if userEmail, token, and activedPlugin are set
     if (!userEmail || !activedPlugin) return;
     const formData = new FormData();
-  formData.append("user_input", "Hello"); // First message text
+  formData.append("user_input", "FirstGreetingsofTheSession"); // First message text
     formData.append("body", "");
     formData.append("timestamp", getFormattedTimestamp());
     formData.append(
