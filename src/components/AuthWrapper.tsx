@@ -121,5 +121,9 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
     return <div className="m-1">Redirecting...</div>;
   }
 
-  return <>{children}</>;
+  // Inject token and userEmail props into children
+  return React.cloneElement(children as React.ReactElement, {
+    token: authToken,
+    userEmail: accounts[0]?.username ?? "",
+  });
 }

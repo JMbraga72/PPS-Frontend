@@ -15,7 +15,7 @@ import { FeatureStates } from "../models/FeatureStates";
 import { Language } from "../models/Language";
 import { BACKEND_URL } from "../constants";
 
-function AssistenteVirtual() {
+function AssistenteVirtual({ userEmail = "", token = "" }: { userEmail?: string; token?: string }) {
   const [inputEnable, setInputEnable] = useState<boolean>(true);
   const [pluginRequestData, setPluginRequest] = useState<PluginRequest | null>(
     null
@@ -101,9 +101,17 @@ function AssistenteVirtual() {
 
     formData.append("setup_api_config_id", "100");
     formData.append("setup_api_config_key", "setup-api-conversationalAI-test");
-
+    formData.append("user_email", userEmail);
     try {
-      const response = await axios.post(`${BACKEND_URL}/setup_api`, formData);
+      const response = await axios.post(
+        `${BACKEND_URL}/setup_api`,
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       var plugins = response.data;
 
