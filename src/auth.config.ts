@@ -15,7 +15,6 @@ const tenantId = import.meta.env.VITE_TENANT_ID
 const authority = import.meta.env.VITE_AUTORITY+tenantId
 
 
-// JB TESTES COlocar isto na variavel de ambiente **********************************************************
 export const msalConfig = {
   auth: {
     clientId,
