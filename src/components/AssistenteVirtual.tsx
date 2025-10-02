@@ -434,6 +434,7 @@ function AssistenteVirtual({ userEmail = "", token = "" }: { userEmail?: string;
                   setInputEnable={setInputEnable}
                   selectedLanguage={language || "en"}
                   darkMode={darkMode}
+                  token={token}
                 />
               )}
             </div>

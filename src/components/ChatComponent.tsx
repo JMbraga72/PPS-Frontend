@@ -46,6 +46,7 @@ interface ChatComponentProps {
   setPluginKeys: React.Dispatch<React.SetStateAction<PluginKeys | null>>;
   selectedLanguage: string;
   darkMode: boolean;
+  token: string;
 }
 
 function ChatComponent({
@@ -55,6 +56,7 @@ function ChatComponent({
   pluginKeys,
   selectedLanguage,
   darkMode,
+  token,
 }: ChatComponentProps) {
   const { accounts, instance } = useMsal();
   const [inputText, setInputText] = useState<string>("");
@@ -65,7 +67,6 @@ function ChatComponent({
   // const [pluginRequestData, setPluginRequest] = useState<PluginRequest | null>(null);
   // const [activedPlugin, setActivedPlugin] = useState<PluginMeta | null>(null);
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
-  const [token, setToken] = useState<string>("");
   const [userEmail, setUserEmail] = useState<string>("");
   const [isSessionExpired, setIsSessionExpired] = useState<boolean>(false);
   const [isEndChat, setIsEndChat] = useState<boolean>(false);
@@ -91,8 +92,6 @@ function ChatComponent({
     }
 
     const accountInfo = accounts[0];
-
-    setToken(accountInfo.idToken ?? "");
     setUserEmail(accountInfo.username ?? "");
   }, [accounts]);
 
@@ -126,7 +125,6 @@ function ChatComponent({
         },
         timeout: 10000000,
       });
-
       const messageId = response.data["message_id"];
       const userOutput = response.data["user_output"];
 
@@ -571,7 +569,7 @@ function ChatComponent({
 
   // Plugin ativo: append da mensagem ao formData e fetchMessage com esse formData
   useEffect(() => {
-    // Only run if userEmail, token, and activedPlugin are set
+    // Only run if userEmail, and activedPlugin are set
     if (!userEmail || !activedPlugin) return;
     const formData = new FormData();
   formData.append("user_input", "FirstGreetingsofTheSession"); // First message text
@@ -642,7 +640,6 @@ function ChatComponent({
           "Content-Type": "multipart/form-data",
         },
       });
-
       if (response.data === SessionType.EXPIRED) {
         setIsSessionExpired(true);
       }
