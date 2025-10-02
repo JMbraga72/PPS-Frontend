@@ -64,6 +64,8 @@ function AssistenteVirtual({ userEmail = "", token = "" }: { userEmail?: string;
     displayAgents: true,
     enableAudio: true,
   });
+  const [isUnauthorized, setIsUnauthorized] = useState(false);
+  const [apiResponse500, setApiResponse500] = useState(false);
 
   const sidebarRef = useRef<HTMLDivElement>(null);
 
@@ -128,6 +130,13 @@ function AssistenteVirtual({ userEmail = "", token = "" }: { userEmail?: string;
         setPluginKeys(plugins.PluginList[0].PluginKeys);
       }
     } catch (error) {
+      const axiosError = error as import('axios').AxiosError;
+      if (axiosError.response && axiosError.response.status === 401) {
+        setIsUnauthorized(true);
+      }
+      if (axiosError.response && axiosError.response.status === 500) {
+        setApiResponse500(true);
+      }
       console.error("Failed to fetch plugins:", error);
     }
   };
@@ -260,6 +269,51 @@ function AssistenteVirtual({ userEmail = "", token = "" }: { userEmail?: string;
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [showSidebar]);
+
+  if (isUnauthorized) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-neutral-100 dark:bg-neutral-900">
+        <div className="rounded-lg bg-white p-8 shadow-lg dark:bg-neutral-800 flex flex-col items-center">
+          <h1 className="mb-6 text-3xl font-bold text-gray-400 dark:text-gray-200">
+            Access Denied
+          </h1>
+          <p className="mb-4 text-lg text-gray-600 dark:text-gray-300">
+            Your session has expired. Please log in again to continue.
+          </p>
+          <button
+            className="mt-4 rounded-lg bg-gray-500 px-6 py-2 text-lg text-white hover:bg-gray-600 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-700"
+            onClick={() => instance.logoutRedirect()}
+          >
+            Login
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (apiResponse500) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-neutral-100 dark:bg-neutral-900">
+        <div className="rounded-lg bg-white p-8 shadow-lg dark:bg-neutral-800 flex flex-col items-center">
+          <h1 className="mb-6 text-3xl font-bold text-gray-400 dark:text-gray-200">
+            Server Error
+          </h1>
+          <h2 className="mb-6 text-3xl text-gray-300 dark:text-gray-200">
+            An unexpected error occurred
+          </h2>
+          <p className="mb-4 text-lg text-gray-600 dark:text-gray-300 text-center">
+            Please refresh the page or try again later.<br />
+            If the problem persists, please contact your IT department.
+          </p>
+          <button
+            className="mt-4 rounded-lg bg-gray-500 px-6 py-2 text-lg text-white hover:bg-gray-600 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-700"
+            onClick={() => instance.logoutRedirect()}
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

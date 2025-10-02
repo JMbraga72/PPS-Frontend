@@ -1,3 +1,4 @@
+import { useMsal } from "@azure/msal-react";
 import { useState, useEffect, useRef } from "react";
 import { useDebounce } from "use-debounce";
 import { PluginMeta, PluginKeys } from "../models/requests/PluginApi";
@@ -24,7 +25,6 @@ import { SessionType } from "../models/SessionType";
 import { FeatureStates } from "../models/FeatureStates";
 import FeedbackComponent from "./FeedbackComponent";
 import { BACKEND_URL } from "../constants";
-import { useMsal } from "@azure/msal-react";
 
 export interface Message {
   messageId: string; // ID da Mensagem
@@ -56,8 +56,7 @@ function ChatComponent({
   selectedLanguage,
   darkMode,
 }: ChatComponentProps) {
-  const { accounts } = useMsal();
-
+  const { accounts, instance } = useMsal();
   const [inputText, setInputText] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isUserAtBottom, setIsUserAtBottom] = useState<boolean>(true);
@@ -83,6 +82,8 @@ function ChatComponent({
   const currentPlayingMessageIdRef = useRef<string | null>(null);
   const lastPlayedMessageRef = useRef<string | null>(null);
   const isPlayingRef = useRef<boolean>(false);
+  const [isUnauthorized, setIsUnauthorized] = useState(false);
+  const [apiResponse500, setApiResponse500] = useState(false);
 
   useEffect(() => {
     if (accounts.length === 0) {
@@ -120,7 +121,7 @@ function ChatComponent({
       const response = await axios.post(`${BACKEND_URL}/message`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
-          "Access-Control-Allow-Origin": "*", // WARNING -> THIS MUST HAVE THE URL/message OF THE ORCHESTRATOR. ELSE IT MIGHT BE PRONE TO ERRORS.
+          "Access-Control-Allow-Origin": "*",
           Authorization: `Bearer ${token}`,
         },
         timeout: 10000000,
@@ -207,8 +208,16 @@ function ChatComponent({
         return;
       }
     } catch (error) {
-      console.error("Error on Fetching Message:", error);
+      const axiosError = error as import('axios').AxiosError;
+      if (axiosError.response && axiosError.response.status === 401) {
+        setIsUnauthorized(true);
+      }
+      if (axiosError.response && axiosError.response.status === 500) {
+        setApiResponse500(true);
+      }
       setIsLoading(false);
+      setInputEnable(true);
+      console.error("Failed to fetch message:", error);
     }
   };
 
@@ -746,6 +755,51 @@ function ChatComponent({
       )}
     </div>
   );
+
+  if (isUnauthorized) {
+    return (
+      <div className="fixed inset-0 z-50 flex h-screen w-screen items-center justify-center bg-neutral-100 dark:bg-neutral-900">
+        <div className="rounded-lg bg-white p-8 shadow-lg dark:bg-neutral-800 flex flex-col items-center">
+          <h1 className="mb-6 text-3xl font-bold text-gray-400 dark:text-gray-200">
+            Access Denied
+          </h1>
+          <p className="mb-4 text-lg text-gray-600 dark:text-gray-300">
+            Your session has expired. Please log in again to continue.
+          </p>
+          <button
+            className="mt-4 rounded-lg bg-gray-500 px-6 py-2 text-lg text-white hover:bg-gray-600 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-700"
+            onClick={() => instance.logoutRedirect()}
+          >
+            Login
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (apiResponse500) {
+    return (
+      <div className="fixed inset-0 z-50 flex h-screen w-screen items-center justify-center bg-neutral-100 dark:bg-neutral-900">
+        <div className="rounded-lg bg-white p-8 shadow-lg dark:bg-neutral-800 flex flex-col items-center">
+          <h1 className="mb-6 text-3xl font-bold text-gray-400 dark:text-gray-200">
+            Server Error
+          </h1>
+          <h2 className="mb-6 text-3xl text-gray-300 dark:text-gray-200">
+            An unexpected error occurred
+          </h2>
+          <p className="mb-4 text-lg text-gray-600 dark:text-gray-300 text-center">
+            Please refresh the page or try again later.<br />
+            If the problem persists, please contact your IT department.
+          </p>
+          <button
+            className="mt-4 rounded-lg bg-gray-500 px-6 py-2 text-lg text-white hover:bg-gray-600 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-700"
+            onClick={() => instance.logoutRedirect()}
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col rounded-lg bg-white dark:bg-neutral-800">
