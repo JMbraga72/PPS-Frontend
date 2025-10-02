@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import AssistenteVirtual from "./components/AssistenteVirtual";
+import AuthWrapper from "./components/AuthWrapper";
 import { LanguageProvider } from "./components/LanguageContext";
 
 function App() {
@@ -24,7 +25,9 @@ function App() {
 
   return (
     <LanguageProvider>
-      <AssistenteVirtual />
+      <AuthWrapper>
+        <AssistenteVirtual />
+      </AuthWrapper>
     </LanguageProvider>
   );
 }

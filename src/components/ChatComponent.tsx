@@ -565,7 +565,7 @@ function ChatComponent({
     // Only run if userEmail, token, and activedPlugin are set
     if (!userEmail || !activedPlugin) return;
     const formData = new FormData();
-    formData.append("user_input", ""); // Empty text
+  formData.append("user_input", "FirstGreetingsofTheSession"); // First message text
     formData.append("body", "");
     formData.append("timestamp", getFormattedTimestamp());
     formData.append(
@@ -768,8 +768,11 @@ function ChatComponent({
         {/* {websocketComp} */}
 
         {/* Display non-websocket messages */}
-        {messages.map((message: Message, index: number) =>
-          message.sender !== "websocket" ? (
+        {/* Find the index of the first bot message */}
+        {(() => {
+          const firstBotIndex = messages.findIndex(m => m.sender === "bot");
+          return messages.map((message: Message, index: number) =>
+            message.sender !== "websocket" ? (
             <div
               key={index}
               className={`mb-4 ${message.sender === "user" ? "text-right" : "text-left"}`}
@@ -828,11 +831,13 @@ function ChatComponent({
                       key={message.messageId}
                       className={`flex ${message.sender === "user" ? "hidden" : "justify-start"}`}
                     >
-                      {/* Feedback buttons */}
-                      {featuresStates.enableFeedback && (
+                      {/* Feedback buttons: hide for first bot message only */}
+                      {featuresStates.enableFeedback && message.sender === "bot" && index !== firstBotIndex && (
                         <FeedbackComponent
                           sessionId={sessionId}
                           message={message}
+                          userEmail={userEmail}
+                          token={token}
                         />
                       )}
                       {/* Play audio button */}
@@ -865,7 +870,8 @@ function ChatComponent({
               </div>
             </div>
           ) : null
-        )}
+          );
+        })()}
 
         {/* 3 dots loading massage box */}
         {isLoading && (
