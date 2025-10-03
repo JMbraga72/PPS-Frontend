@@ -70,11 +70,20 @@ const DocumentsPage = () => {
     const setupApiUrl = clientConfig.data.setupApi ?? "";
 
     if (setupApiUrl) {
+      var idToken = accounts && accounts.length > 0 && accounts[0].idToken ? accounts[0].idToken : "";
+      const userEmail = accounts && accounts.length > 0 && accounts[0].username ? accounts[0].username : "";
+
+      if (idToken === "" || !idToken) {
+        idToken = localStorage.getItem("Token") || "";
+      }
+      
       dispatch(
         requestSetupApi({
           url: setupApiUrl,
           setupApiConfigId: "3",
           setupApiConfigKey: "setup-api-knowledge-assistant-2",
+          token: idToken,
+          userEmail: userEmail
         }),
       );
     }
@@ -82,10 +91,16 @@ const DocumentsPage = () => {
 
   const requestForDocuments = (pluginList: Plugin[]) => {
     const url = clientConfig.data?.messageApi ?? "";
-    const idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
+    var idToken = accounts && accounts.length > 0 ? accounts[0].idToken : "";
+    const userEmail = accounts && accounts.length > 0 && accounts[0].username ? accounts[0].username : "";
+
+    if (idToken === "" || !idToken) {
+      idToken = localStorage.getItem("Token") || "";
+    }
 
     const body = new FormData();
 
+    body.append("user_email", userEmail || "");
     body.append("session_id", "");
     body.append("token", idToken ?? "");
     body.append("timestamp", getFormattedTimestamp());
@@ -236,6 +251,7 @@ const DocumentsPage = () => {
       {hasError && documents.length === 0 && (
         <div className="mt-2 flex justify-center text-red-700">
           {documentsState.error}
+          <p>Please try refreshing the page, or logout and login again.</p>
         </div>
       )}
 
